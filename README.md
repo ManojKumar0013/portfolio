@@ -31,7 +31,7 @@ For the ChatGPT Site, set `EMERGENT_EMAIL_KEY` as a **secret** in the Site's pro
 For a separately hosted frontend (such as Vercel) with the FastAPI service on Render:
 
 1. Keep `EMERGENT_EMAIL_KEY`, `OWNER_EMAIL`, `EMAIL_FROM_NAME`, `MONGO_URL`, and `DB_NAME` in the **Render backend** environment. Do not put these secrets in frontend variables or GitHub.
-2. Set `REACT_APP_BACKEND_URL` on the **frontend host** to the Render service origin, such as `https://your-service.onrender.com` (no `/api` suffix). Redeploy the frontend so Vite includes the URL at build time.
-3. Configure Render's `CORS_ORIGINS` to include the frontend's exact origin. The frontend checks `GET /api/` for readiness and posts the form to `POST /api/contact`.
+2. Set `REACT_APP_BACKEND_URL=https://portfolio1-2sdj.onrender.com` on the **frontend host** and redeploy. The known Vercel host `frontend-steel-nine-30.vercel.app` also uses this Render backend as a fallback when the variable is absent.
+3. Configure Render's `CORS_ORIGINS=https://frontend-steel-nine-30.vercel.app` (without the trailing slash). The backend also normalizes a trailing slash if present. The frontend checks `GET /api/` for readiness and posts the form to `POST /api/contact`.
 
 If the backend is unavailable, the form offers an email draft instead. The Render URL and frontend origin are deployment-specific and are not stored in this repository.

@@ -5,7 +5,9 @@ import SectionHead from './SectionHead';
 import { PROFILE } from '../data';
 
 // A separate frontend can use the Render API; the hosted Site uses its own Worker.
-const BACKEND_URL = import.meta.env.REACT_APP_BACKEND_URL?.trim();
+const VERCEL_BACKEND_URL = window.location.hostname === 'frontend-steel-nine-30.vercel.app'
+  ? 'https://portfolio1-2sdj.onrender.com' : '';
+const BACKEND_URL = import.meta.env.REACT_APP_BACKEND_URL?.trim() || VERCEL_BACKEND_URL;
 const API = BACKEND_URL ? `${BACKEND_URL.replace(/\/$/, '')}/api` : '/api';
 const STATUS_URL = BACKEND_URL ? `${API}/` : `${API}/contact/status`;
 
