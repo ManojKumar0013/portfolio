@@ -10,6 +10,7 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import Cursor from './components/Cursor';
 import StaticSite from './components/StaticSite';
+import PortfolioChat from './components/PortfolioChat';
 import ModeSwitch from './components/ModeSwitch';
 
 const RobotMode = lazy(() => import('./components/RobotMode'));
@@ -55,6 +56,7 @@ function Interactive() {
         <Contact />
       </main>
       <Footer />
+      <PortfolioChat />
     </>
   );
 }
