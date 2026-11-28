@@ -31,11 +31,30 @@ function projectAnswer(project) {
 
 export function answerQuestion(question, previousProjectId) {
   const q = normalize(question);
-  const namedProject = projects.find((p) => includesName(q, p.title) || includesName(q, p.id) || projectTerms[p.id]?.test(q));
-  if (namedProject) return projectAnswer(namedProject);
-  const previous = projects.find((p) => p.id === previousProjectId);
-  if (previous && /\b(its|it|that project|this project|the demo|the source|tell me more)\b/.test(q)
-      && /\b(stack|built|tech\w*|demo|source|code|link|more|use[ds]?|does)\b/.test(q)) return projectAnswer(previous);
+  const matches = projects.filter((p) => includesName(q, p.title) || includesName(q, p.id) || projectTerms[p.id]?.test(q));
+  if (matches.length > 1) return {
+    text: matches.map((p) => p.title + ': ' + p.blurb + ' It uses ' + p.tags.join(', ') + '.').join('\n\n'),
+    links: matches.map((p) => link(p.live, p.title + ' demo')),
+  };
+  const followUp = /\b(it|its|that one|this one|that project|this project|tell me more)\b/.test(q)
+    || /^(show |open |share |send )?(me )?(the )?(source( code)?|live demo|demo|stack|link)$/.test(q);
+  const project = matches[0] || (followUp && projects.find((p) => p.id === previousProjectId));
+  if (project) {
+    if (/\b(source|repo|repository|github)\b/.test(q)) return {
+      projectId: project.id, text: 'Here’s the source code for ' + project.title + ' on GitHub.',
+      links: [link(project.source, 'Source code')],
+    };
+    if (/\b(demo|try|preview|live|play)\b/.test(q)) return {
+      projectId: project.id, text: 'You can try ' + project.title + ' in your browser.',
+      links: [link(project.live, 'Open live demo')],
+    };
+    if (/\b(stack|built with|technologies|tech|frameworks|languages|use|uses)\b/.test(q)) return {
+      projectId: project.id, text: project.title + ' uses ' + project.tags.join(', ') + '.',
+      links: [link(project.source, 'Explore the code')],
+    };
+    if (matches.length || /\b(more|does|about|work)\b/.test(q)) return projectAnswer(project);
+  }
+  if (/^(thanks|thank you|thx)( so much)?$/.test(q)) return { text: 'You’re welcome! What else would you like to know about Manoj?', projectId: previousProjectId };
 
   if (/\b(resume|cv)\b/.test(q)) return CV_URL
     ? { text: 'You can download Manoj’s CV here.', links: [link(CV_URL, 'Download CV')] }

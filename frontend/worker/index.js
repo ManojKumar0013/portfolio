@@ -1,3 +1,5 @@
+import { handleChat } from '../server/chat.js';
+
 const assets = __STATIC_ASSETS__;
 const recipient = 'manojkumarbondada123@gmail.com';
 const hits = new Map();
@@ -56,6 +58,7 @@ async function contact(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/chat') return handleChat(request, env, request.headers.get('cf-connecting-ip') || 'unknown');
     if (url.pathname === '/api/contact/status' && request.method === 'GET') {
       return json({ ready: Boolean(env.EMERGENT_EMAIL_KEY) });
     }

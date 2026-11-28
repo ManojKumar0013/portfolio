@@ -1,4 +1,5 @@
-import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
+import { build } from 'vite';
 import { join, relative, extname } from 'node:path';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -16,6 +17,12 @@ async function collect(dir) {
   }
 }
 await collect(dist);
-const source = await readFile(join(root, 'worker/index.js'), 'utf8');
-await mkdir(join(dist, 'server'), { recursive: true });
-await writeFile(join(dist, 'server/index.js'), source.replace('__STATIC_ASSETS__', JSON.stringify(files)));
+await build({
+  configFile: false,
+  define: { __STATIC_ASSETS__: JSON.stringify(files) },
+  build: {
+    outDir: join(dist, 'server'), emptyOutDir: true, target: 'es2022',
+    lib: { entry: join(root, 'worker/index.js'), formats: ['es'], fileName: () => 'index.js' },
+    copyPublicDir: false,
+  },
+});
