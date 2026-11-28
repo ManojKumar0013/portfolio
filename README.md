@@ -66,24 +66,3 @@ npm run dev
 <p>Open the URL Vite prints, usually <a href="http://localhost:3000">localhost:3000</a>. From <code>frontend/</code>, run <code>node --test tests/chat.test.js</code> to check the assistant or <code>npm run build</code> for a production build.</p>
 </td></tr>
 </table>
-
-<table role="presentation">
-<tr><td width="920">
-<h3>Where to make changes</h3>
-<p><strong>Content</strong> · Update the biography, skills, and featured links in the <a href="frontend/src/data.js">portfolio data</a>.</p>
-<p><strong>Studio</strong> · Edit arm movement and floor targets in the <a href="frontend/src/robot/scene.js">Three.js scene</a>, and panel behaviour in <a href="frontend/src/components/RobotMode.jsx">Robot Mode</a>.</p>
-<p><strong>Chat</strong> · Add <a href="frontend/src/projectFaqs.js">project answers</a> or <a href="frontend/src/faqGlossary.js">glossary entries</a>. The <a href="frontend/src/portfolioAnswers.js">answer matcher</a> handles wording and follow-ups.</p>
-</td></tr>
-</table>
-
-<table role="presentation">
-<tr><td width="920">
-<h3>Contact form &amp; hosting</h3>
-<p>The form checks whether email delivery is available. If it is unavailable, the visitor can open a draft in their own email app.</p>
-<details>
-<summary>Mail configuration for each deployment</summary>
-<p><strong>Site Worker</strong> · Set <code>EMERGENT_EMAIL_KEY</code> in the <a href="frontend/worker/index.js">Worker runtime</a>.</p>
-<p><strong>Separate FastAPI service</strong> · Set <code>REACT_APP_BACKEND_URL</code> in the frontend build. Configure <code>MONGO_URL</code>, <code>DB_NAME</code>, <code>OWNER_EMAIL</code>, <code>EMAIL_FROM_NAME</code>, and <code>EMERGENT_EMAIL_KEY</code> on the backend. Set <code>CORS_ORIGINS</code> to the frontend origin. <a href="frontend/.env.example">Frontend example</a> · <a href="backend/server.py">FastAPI service</a></p>
-</details>
-</td></tr>
-</table>
