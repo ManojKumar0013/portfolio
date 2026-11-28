@@ -50,3 +50,31 @@ test('provider failure returns a recoverable response', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 429 }));
   assert.equal((await handleChat(request([message]), env, 'test-client')).status, 502);
 });
+
+test('full-name questions read the published profile even after a project discussion', () => {
+  for (const q of ['manoj full name', 'What’s Manoj’s full name?', 'his full name', 'full name of Manoj Kumar']) {
+    const answer = answerQuestion(q, 'hungryhub');
+    assert.equal(answer.text, 'His full name is B. Manoj Kumar.');
+    assert.equal(answer.direct, true);
+  }
+  assert.equal(answerQuestion('What is the full name of his college?').direct, undefined);
+  assert.equal(answerQuestion('What is the full name of HungryHub?').projectId, 'hungryhub');
+});
+
+test('provider errors preserve the actionable category without exposing provider messages', async (t) => {
+  const log = t.mock.method(console, 'warn', () => {});
+  for (const [status, code, reason] of [
+    [401, 'invalid_api_key', 'provider_authentication'],
+    [429, 'insufficient_quota', 'provider_quota_exhausted'],
+    [429, 'rate_limit_exceeded', 'provider_rate_limit'],
+    [404, 'model_not_found', 'provider_model_unavailable'],
+  ]) {
+    const mock = t.mock.method(globalThis, 'fetch', async () =>
+      Response.json({ error: { code, message: 'private upstream detail' } }, { status }));
+    const result = await handleChat(request([message]), env, 'diagnostic-test');
+    assert.equal(result.status, 502);
+    assert.deepEqual(await result.json(), { code: reason });
+    assert.deepEqual(log.mock.calls.at(-1).arguments, ['portfolio_chat_error', reason]);
+    mock.mock.restore();
+  }
+});
