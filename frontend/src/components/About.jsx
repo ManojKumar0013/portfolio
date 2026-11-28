@@ -1,9 +1,10 @@
+import { PROFILE } from '../data';
 import SectionHead from './SectionHead';
 
 const LINES = [
-  <>I am <strong>Manoj Kumar</strong>, a BTech Computer Science and Engineering student at <strong>Amrita Vishwa Vidyapeetham, Amritapuri Campus</strong>.</>,
+  <>I am <strong>{PROFILE.name}</strong>, a {PROFILE.degree} student at <strong>{PROFILE.campus}</strong>.</>,
   <>I am deeply interested in understanding <mark>how systems work internally</mark> and how to build efficient and secure software solutions.</>,
-  <>My goal is to become a top-level software engineer by mastering core subjects like <mark>Data Structures</mark>, <mark>Operating Systems</mark>, and <mark>Computer Networks</mark>.</>,
+  <>My goal is {PROFILE.goal} by mastering core subjects like <mark>Data Structures</mark>, <mark>Operating Systems</mark>, and <mark>Computer Networks</mark>.</>,
   <>I consistently focus on improving my problem-solving ability, logical thinking, and coding skills.</>,
 ];
 

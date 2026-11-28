@@ -3,6 +3,10 @@ export const CV_URL = null;
 export const PROFILE = {
   name: 'Manoj Kumar',
   fullName: 'B. Manoj Kumar',
+  degree: 'BTech Computer Science and Engineering',
+  campus: 'Amrita Vishwa Vidyapeetham, Amritapuri Campus',
+  batch: '2025–2029',
+  goal: 'to become a top-level software engineer',
   email: 'manojkumarbondada123@gmail.com',
   phone: '+91 63035 92919',
   linkedin: 'https://www.linkedin.com/in/manoj-kumar-bondada-a92410384/',
@@ -56,6 +60,27 @@ export const SKILLS = [
     { name: 'C++', icon: '/icons/cplusplus-original.svg' },
   ] },
 ];
+
+export const SKILL_DESCRIPTIONS = {
+  HTML: 'The structure behind fast, accessible web experiences.',
+  CSS: 'Layouts, motion and details that make interfaces feel considered.',
+  JavaScript: 'Interactive behavior and the logic behind the browser.',
+  React: 'Component-driven interfaces with thoughtful state and flow.',
+  'Next.js': 'Exploring modern React application architecture.',
+  'Tailwind CSS': 'Building responsive interfaces with utility-first styling.',
+  Express: 'APIs that connect the interface to business logic and data.',
+  Flask: 'Lightweight Python services for practical experiments.',
+  SQL: 'Turning questions into reliable queries and relationships.',
+  PostgreSQL: 'Relational data for projects such as HungryHub.',
+  MongoDB: 'Flexible document storage for application data.',
+  Supabase: 'Exploring hosted database and backend workflows.',
+  Git: 'Versioning work and collaborating with confidence.',
+  'VS Code': 'The everyday workspace for building and debugging.',
+  Python: 'Problem solving, automation and AI experiments.',
+  Java: 'Object-oriented programming and strong fundamentals.',
+  C: 'Understanding software closer to the machine.',
+  'C++': 'Algorithms, performance and systems thinking.',
+};
 
 export const PROJECTS = [
   {
