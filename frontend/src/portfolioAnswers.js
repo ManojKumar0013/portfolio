@@ -36,6 +36,11 @@ export function answerQuestion(question, previousProjectId) {
     text: matches.map((p) => p.title + ': ' + p.blurb + ' It uses ' + p.tags.join(', ') + '.').join('\n\n'),
     links: matches.map((p) => link(p.live, p.title + ' demo')),
   };
+  // Handle short, search-style questions as well as conversational phrasing.
+  const nameQuery = /^(?:(?:what is|whats|tell me|give me|please tell me|do you know|what would be) (?:the )?)?(?:(?:his|your|manoj(?:s| kumar(?:s)?)?) )?(?:full |real |complete )?name(?: (?:of )?manoj(?: kumar)?)?(?: please)?$/;
+  if (!matches.length && nameQuery.test(q)) {
+    return { text: `His full name is ${PROFILE.fullName}.`, links: [section('about', 'About Manoj')], direct: true };
+  }
   const followUp = /\b(it|its|that one|this one|that project|this project|tell me more)\b/.test(q)
     || /^(show |open |share |send )?(me )?(the )?(source( code)?|live demo|demo|stack|link)$/.test(q);
   const project = matches[0] || (followUp && projects.find((p) => p.id === previousProjectId));
@@ -92,5 +97,5 @@ export function answerQuestion(question, previousProjectId) {
   if (/\b(about (me|him|yourself|manoj|you)|describe (him|manoj|yourself)|what is (his|your) background|who (is (he|manoj)|are you)|introduce|background|goals?|ambition|your name|his name|manojs name|what (do you|does he) do)\b/.test(q)
       || /^(manoj( kumar)?|about|bio)$/.test(q)) return { text: intro, links: [section('about', 'About Manoj')] };
   if (/^(hello|hi|hey|help)( there)?$/.test(q)) return { text: 'Hi! What would you like to know about Manoj? You can ask about his background, skills or a project by name.' };
-  return { text: 'I couldn’t find that detail in Manoj’s portfolio. Try “What languages does he use?” or ask him directly.', links: [section('contact', 'Contact Manoj')] };
+  return { unknown: true, text: 'I couldn’t find that detail in Manoj’s portfolio. Try “What languages does he use?” or ask him directly.', links: [section('contact', 'Contact Manoj')] };
 }

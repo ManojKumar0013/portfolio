@@ -35,6 +35,12 @@ const schema = {
 const json = (value, status = 200) => Response.json(value, {
   status, headers: { 'cache-control': 'no-store' },
 });
+// Log fixed diagnostic codes only. Provider messages can include submitted data.
+function chatFailure(code, status = 502) {
+  console.warn('portfolio_chat_error', code);
+  return json({ code }, status);
+}
+
 const usage = new Map();
 function allowRequest(client) {
   const now = Date.now();
@@ -49,11 +55,12 @@ function allowRequest(client) {
 }
 
 export async function handleChat(request, env, client) {
-  if (request.method === 'GET') return json({ enabled: Boolean(env.OPENAI_API_KEY) });
+  const key = env.OPENAI_API_KEY?.trim();
+  if (request.method === 'GET') return json({ enabled: Boolean(key) });
   if (request.method !== 'POST') return json({}, 405);
   const origin = request.headers.get('origin');
-  if (origin && origin !== new URL(request.url).origin) return json({}, 403);
-  if (!env.OPENAI_API_KEY) return json({}, 503);
+  if (origin && origin !== new URL(request.url).origin) return chatFailure('origin_rejected', 403);
+  if (!key) return chatFailure('chat_unconfigured', 503);
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return json({}, 415);
   if (Number(request.headers.get('content-length')) > 32000) return json({}, 413);
 
@@ -66,24 +73,34 @@ export async function handleChat(request, env, client) {
   if (!Array.isArray(messages) || !messages.length || messages.length > 7 || messages.length % 2 !== 1 ||
       !messages.every((m, i) => m?.role === (i % 2 ? 'assistant' : 'user') &&
         typeof m.content === 'string' && m.content.trim() && m.content.length <= (i % 2 ? 1800 : 500))) return json({}, 400);
-  if (!allowRequest(client)) return json({}, 429);
+  if (!allowRequest(client)) return chatFailure('chat_rate_limit', 429);
 
   try {
     const response = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST', headers: { Authorization: 'Bearer ' + env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: env.PORTFOLIO_CHAT_MODEL || 'gpt-4.1-mini', instructions,
+      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: env.PORTFOLIO_CHAT_MODEL?.trim() || 'gpt-4.1-mini', instructions,
         input: messages.map(({ role, content }) => ({ role, content })), store: false, max_output_tokens: 420,
         text: { format: { type: 'json_schema', name: 'portfolio_reply', schema, strict: true } } }),
       signal: AbortSignal.timeout(12000),
     });
-    if (!response.ok) return json({}, 502);
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      if (detail?.error?.code === 'insufficient_quota') return chatFailure('provider_quota_exhausted');
+      const reason = { 400: 'provider_request_rejected', 401: 'provider_authentication',
+        403: 'provider_access_denied', 404: 'provider_model_unavailable', 429: 'provider_rate_limit' };
+      return chatFailure(reason[response.status] || 'provider_unavailable');
+    }
     const result = await response.json();
-    if (result.status !== 'completed') return json({}, 502);
+    if (result.status !== 'completed') return chatFailure('provider_incomplete');
     const content = result.output?.flatMap((item) => item.content || []).find((part) => part.type === 'output_text');
+    if (!content?.text) return chatFailure('provider_empty_reply');
     const reply = JSON.parse(content.text);
-    if (typeof reply.text !== 'string' || !reply.text.trim() || !Array.isArray(reply.sources)) return json({}, 502);
+    if (typeof reply?.text !== 'string' || !reply.text.trim() || !Array.isArray(reply.sources)) return chatFailure('provider_invalid_reply');
     const links = [...new Set(reply.sources)].filter((id) => Object.hasOwn(sources, id)).slice(0, 2)
       .map((id) => ({ href: sources[id][0], label: sources[id][1] }));
     return json({ text: reply.text.trim().slice(0, 1800), links });
-  } catch { return json({}, 502); }
+  } catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return chatFailure('provider_timeout');
+    return chatFailure(error instanceof SyntaxError ? 'provider_invalid_reply' : 'provider_connection_error');
+  }
 }

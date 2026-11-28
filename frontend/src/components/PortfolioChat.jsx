@@ -32,7 +32,7 @@ export default function PortfolioChat() {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState([]);
   const [draft, setDraft] = useState('');
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(null);
   const [started] = useState(Date.now);
   const input = useRef(null);
   const launcher = useRef(null);
@@ -67,7 +67,7 @@ export default function PortfolioChat() {
     stickToBottom.current = true;
     setDraft('');
     input.current.focus({ preventScroll: true });
-    if (!enabled) {
+    if (local.direct || enabled === false) {
       setTurns([...turns, { ...turn, answer: local, replied: turn.time }]);
       return;
     }
@@ -88,7 +88,13 @@ export default function PortfolioChat() {
       const data = await r.json();
       if (typeof data.text !== 'string' || !data.text.trim()) throw new Error('Empty reply');
       answer = { ...data, projectId: local.projectId };
-    } catch { usedFallback = true; }
+    } catch {
+      usedFallback = true;
+      if (local.unknown) answer = {
+        text: 'I couldn’t reach live chat for that question. Please try again, or contact Manoj directly.',
+        links: local.links, unavailable: true,
+      };
+    }
     finally {
       clearTimeout(timer);
       active.current = null;
@@ -108,7 +114,7 @@ export default function PortfolioChat() {
         <header className="chat-heading">
           <Avatar />
           <div><h2 id="portfolio-chat-title">MK Assistant</h2>
-            <p>{enabled ? 'Portfolio assistant · Powered by OpenAI' : 'Manoj’s portfolio assistant'}</p></div>
+            <p>Manoj’s portfolio assistant</p></div>
           <button type="button" onClick={close} aria-label="Close chat window"><X size={18} /></button>
         </header>
         <div className="chat-transcript" ref={transcript} role="log" aria-label="Portfolio conversation" tabIndex={0}
@@ -123,7 +129,7 @@ export default function PortfolioChat() {
               {!!answer.links?.length && <div className="chat-links">{answer.links.map(({ href, label }) =>
                 <a key={href} href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer"
                   onClick={href.startsWith('#') ? close : undefined}>{label}<ArrowUpRight size={12} /></a>)}</div>}
-              {usedFallback && <small className="chat-note">Answered from the portfolio</small>}
+              {usedFallback && !answer.unavailable && <small className="chat-note">Answered from the portfolio</small>}
             </Message> : <div className="chat-row chat-pending"><Avatar /><span role="status">Preparing a reply<span aria-hidden="true">…</span></span></div>}
           </div>)}
           {last?.answer?.projectId && <div className="chat-followups">
