@@ -1,101 +1,188 @@
 import { CV_URL, FOCUS, PROFILE, PROJECTS, SKILLS, SKILL_DESCRIPTIONS } from './data.js';
 
-const projects = PROJECTS.filter((project) => project.status === 'live');
-const skills = SKILLS.flatMap(({ items }) => items);
-const normalize = (text) => text.toLowerCase().replace(/c\+\+|c plus plus/g, 'cpp')
-  .replace(/c#/g, 'csharp').replace(/\.net\b/g, 'dotnet').replace(/next[. ]js/g, 'nextjs')
-  .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-const includesName = (query, name) => (' ' + query + ' ').includes(' ' + normalize(name) + ' ');
-const section = (id, label) => ({ href: '#' + id, label });
+const projects = PROJECTS.filter((p) => p.status === 'live');
+const skills = SKILLS.flatMap((g) => g.items);
 const link = (href, label) => ({ href, label });
+const about = link('#about', 'About Manoj');
+const focus = link('#focus', 'Interests & focus');
+const stack = link('#skills', 'Explore skills');
+const work = link('#projects', 'View projects');
+const contact = link('#contact', 'Contact Manoj');
+const email = link('mailto:' + PROFILE.email, 'Email Manoj');
+const github = link(PROFILE.github, 'GitHub');
+const linkedin = link(PROFILE.linkedin, 'LinkedIn');
+
+function normalize(text) {
+  return text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/c\+\+|c plus plus/g, 'cpp').replace(/c#/g, 'csharp').replace(/\.net\b/g, 'dotnet')
+    .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+    .replace(/\b(?:react js|reactjs)\b/g, 'react').replace(/\b(?:next js|nextjs)\b/g, 'nextjs')
+    .replace(/\b(?:express js|expressjs)\b/g, 'express').replace(/\b(?:vue js|vuejs)\b/g, 'vue')
+    .replace(/\bjs\b/g, 'javascript').replace(/\bts\b/g, 'typescript')
+    .replace(/\bpostgres\b/g, 'postgresql').replace(/\bmongo db\b/g, 'mongodb')
+    .replace(/\b(?:visual studio code|vscode)\b/g, 'vs code');
+}
+
+const hasName = (q, name) => (' ' + q + ' ').includes(' ' + normalize(name) + ' ');
+const reply = (text, ...links) => ({ text, links });
+const projectList = projects.map((p) => p.title + ' — ' + p.blurb).join('\n\n');
 const intro = `${PROFILE.fullName} is a ${PROFILE.degree} student at ${PROFILE.campus}. His goal is ${PROFILE.goal}.`;
-const focusTerms = {
-  'Full-stack systems': /\b(full stack|fullstack)\b/,
-  'AI & interaction': /\b(ai|ml|machine learning|artificial intelligence)\b/,
-  'Security mindset': /\b(cybersecurity|cyber security|security|ethical hacking)\b/,
-  'Computer science': /\b(dsa|algorithms|operating systems|networks|dbms|fundamentals|core cs)\b/,
+
+// The same entries supply the visible FAQ menu and the answers to typed questions.
+// Specific FAQs come before broader ones, so "college name" resolves to education.
+function faq(question, keywords, answer) { return { question, keywords, answer }; }
+
+const education = [
+  faq('When is his expected graduation?', /\b(batch|cohort|graduat\w*|passing year|pass out|which year|what year|start year)\b/,
+    reply(`His degree batch is ${PROFILE.batch} at ${PROFILE.campus}.`, about)),
+  faq('Where does Manoj study?', /\b(university|college|campus|school|located|location|based|where.*stud(?:y|ies|ying)|amritapuri|kerala)\b/,
+    reply(`Manoj studies at ${PROFILE.campus}, in Kerala, India. His program is ${PROFILE.degree}.`, about)),
+  faq('What degree is he pursuing?', /\b(education|educational|degree|pursu\w*|course|major|branch|qualification\w*|b ?tech|cse|student|academic background|studying|studies)\b/,
+    reply(`He is pursuing ${PROFILE.degree} at ${PROFILE.campus} (batch ${PROFILE.batch}).`, about)),
+];
+const profile = [
+  faq('What is Manoj’s full name?', /\b((?:full|real|complete|his|your|manoj(?:s| kumars?)?) name|name of manoj|fullname)\b|^name$/,
+    reply(`His full name is ${PROFILE.fullName}.`, about)),
+  faq('What is his career goal?', /\b(goals?|ambition\w*|aims?|aspir\w*|career plans?|future plans?|want.*become)\b/,
+    reply(`Manoj’s goal is ${PROFILE.goal}. He is building his foundation in data structures, operating systems and computer networks.`, about)),
+  faq('What are his strengths?', /\b(strengths?|problem solving|logical thinking|soft skills|why hire|good at)\b/,
+    reply('Manoj works on problem-solving, logical thinking and coding. His projects show how he connects an interface to application logic and data.', about, work)),
+  faq('Who is Manoj?', /\b(who is|about (?:me|him|you|yourself|manoj)|describe (?:him|yourself|manoj)|introduc\w*|background|bio|summary|what (?:do you|does he) do|role)\b|^(manoj( kumar)?|about|profile)$/,
+    reply(intro, about)),
+];
+const career = [
+  faq('Does he have professional experience?', /\b(work experience|industry experience|professional experience|years? of experience|experience|employment history|employer)\b/,
+    reply('The portfolio showcases student projects. It does not list an employer or a length of professional experience. You can review his work or ask him directly.', work, contact)),
+  faq('Is he available for an internship or freelance work?', /\b(internships?|intern|jobs?|hiring|hire|freelanc\w*|availability|available|open to work|opportunities|opportunity|collaborat\w*|rates?|salary)\b/,
+    reply(`For internships, freelance work or collaboration, email Manoj at ${PROFILE.email} to confirm his availability and terms.`, email, contact)),
+  faq('Where can I download his résumé?', /\b(resume|cv|curriculum vitae)\b/,
+    CV_URL ? reply('You can download Manoj’s CV here.', link(CV_URL, 'Download CV'))
+      : reply('His CV is listed as coming soon. Email Manoj to request a copy.', email)),
+  faq('Does he list certifications or awards?', /\b(certifi\w*|awards?|achievements?|hackathons?)\b/,
+    reply('The portfolio does not list awards or certifications. His featured projects include demos and source code you can explore.', work, contact)),
+  faq('Is his GPA published?', /\b(cgpa|gpa|grades?|marks|percentage)\b/,
+    reply('His grades are not published in the portfolio. You can contact Manoj for academic details.', contact)),
+];
+const contacts = [
+  faq('How can I call him?', /\b(phone|mobile|call|telephone|whatsapp|contact number)\b/,
+    reply('Open Contact and choose “Click to reveal phone” to see Manoj’s published number.', contact)),
+  faq('Where is his GitHub profile?', /\b(github|git hub)\b/, reply('You can explore Manoj’s repositories on GitHub.', github)),
+  faq('How do I find him on LinkedIn?', /\b(linkedin|linked in)\b/, reply('Here is Manoj’s LinkedIn profile.', linkedin)),
+  faq('Where are his social profiles?', /\b(socials?|profiles|social media)\b/, reply('You can find Manoj on GitHub and LinkedIn.', github, linkedin)),
+  faq('What is his email address?', /\b(email|e mail|mail|contact|reach|message|get in touch|connect)\b/,
+    reply(`Email Manoj at ${PROFILE.email}, or send a message from the portfolio’s contact section.`, email, contact)),
+];
+const focusPatterns = {
+  'Full-stack systems': /\b(full stack|fullstack|end to end)\b/,
+  'AI & interaction': /\b(ai|ml|artificial intelligence|machine learning)\b/,
+  'Security mindset': /\b(security|secure software|cyber ?security|ethical hacking|secure design)\b/,
+  'Computer science': /\b(computer science|core cs|fundamentals|dsa|algorithms|data structures|operating systems|dbms|computer networks)\b/,
 };
-const projectTerms = {
-  'circle-accuracy': /\b(circle|drawing game)\b/,
-  hungryhub: /\b(hungry hub|food ordering)\b/,
-  nextune: /\b(nex tune|music (project|app|website))\b/,
+const focusAreas = FOCUS.map((f) => faq('What interests him about ' + f.title.toLowerCase() + '?',
+  focusPatterns[f.title] || /$^/, reply(`Manoj on ${f.title.toLowerCase()}: “${f.text}”`, focus)));
+const interests = [...focusAreas, faq('What is he currently learning?', /\b(interests?|interested|focus|learning|exploring|passions?|motivates|hobbies)\b/,
+  reply('His technical interests include ' + FOCUS.map((f) => f.title.toLowerCase()).join(', ') + '.', focus))];
+
+const groupPatterns = {
+  Web: /\b(web|front ?end|ui technologies)\b/, Backend: /\b(back ?end|server side)\b/,
+  Databases: /\b(databases?|data storage)\b/, Tools: /\b(tools?|editors?|ide|version control)\b/,
+  Languages: /\b(languages?|programming|coding languages?)\b/,
+};
+const skillGroups = SKILLS.map((g) => faq(`Which ${g.group.toLowerCase()} skills does he list?`, groupPatterns[g.group] || /$^/,
+  reply(g.group + ' skills include ' + g.items.map((s) => s.name).join(', ') + '.', stack)));
+const skillFaqs = [...skillGroups, faq('What are his technical skills?', /\b(skills?|stack|technologies|toolkit|frameworks?|expertise|what can (he|you) do)\b/,
+  reply(SKILLS.map((g) => g.group + ': ' + g.items.map((s) => s.name).join(', ')).join('\n'), stack))];
+const site = [
+  faq('How do I switch portfolio modes?', /\b(robot|robotic|main mode|switch modes?|3d mode)\b/,
+    reply('Use the mode switch at the bottom of the page to move between Main Mode and the interactive robot arm. In Robot Arm Mode, select a section on the floor.')),
+  faq('How was this portfolio built?', /\b(this (website|site|portfolio)|portfolio (website|stack|built|made)|website.*built)\b/,
+    reply('The portfolio uses React and Vite. Three.js powers the interactive robot arm. Main Mode includes the portfolio sections and this FAQ chat.')),
+  faq('How does this chatbot work?', /\b(chatbot|faq|faqs|assistant|chat work|what can i ask|help)\b|^who are you$/,
+    reply('I match questions and keywords to Manoj’s published portfolio. Try a skill like “Python”, a project name, or choose a question under Browse FAQs.')),
+];
+
+const projectAliases = {
+  'circle-accuracy': /\b(circle|drawing game|browser game)\b/,
+  hungryhub: /\b(hungry hub|food (ordering|delivery)|restaurant app)\b/,
+  nextune: /\b(nex tune|music (app|project|website)|playlist|mood driven)\b/,
 };
 
-function projectAnswer(project) {
-  return {
-    text: `${project.title} — ${project.blurb}\n\nBuilt with ${project.tags.join(', ')}.`,
-    links: [link(project.live, 'Live demo'), link(project.source, 'Source code')],
-    projectId: project.id,
-  };
+function projectAnswer(p, q) {
+  const demo = link(p.live, 'Open live demo');
+  const source = link(p.source, 'Source code');
+  const result = { projectId: p.id };
+  if (/\b(source|repo|repository|github|code)\b/.test(q)) return { ...result, ...reply('Here’s the source code for ' + p.title + '.', source) };
+  if (/\b(demo|try|preview|live|play|open|link|visit)\b/.test(q)) return { ...result, ...reply('You can try ' + p.title + ' in your browser.', demo) };
+  if (/\b(stack|built with|technolog\w*|tech|frameworks?|languages?|use[ds]?|database)\b/.test(q)) {
+    return { ...result, ...reply(p.title + ' uses ' + p.tags.join(', ') + '.', source) };
+  }
+  return { ...result, ...reply(p.title + ' — ' + p.blurb + '\n\nBuilt with ' + p.tags.join(', ') + '.', demo, source) };
 }
+
+const projectQuestions = ['What has he built?', 'How many projects are featured?', ...projects.map((p) => 'What is ' + p.title + '?')];
+const catalog = [
+  { title: 'About Manoj', entries: profile }, { title: 'Education', entries: education },
+  { title: 'Skills', entries: skillFaqs }, { title: 'Interests', entries: interests },
+  { title: 'Projects', questions: projectQuestions }, { title: 'Career & résumé', entries: career },
+  { title: 'Contact', entries: contacts }, { title: 'Using the portfolio', entries: site },
+];
+
+const faqByQuestion = new Map(catalog.flatMap(({ entries = [] }) =>
+  entries.map((entry) => [normalize(entry.question), entry.answer])));
+export const FAQ_GROUPS = catalog.map(({ title, entries, questions }) =>
+  ({ title, questions: questions || entries.map((entry) => entry.question) }));
+
+function matchFaq(entries, q) { return entries.find((e) => e.keywords.test(q))?.answer; }
 
 export function answerQuestion(question, previousProjectId) {
   const q = normalize(question);
-  const matches = projects.filter((p) => includesName(q, p.title) || includesName(q, p.id) || projectTerms[p.id]?.test(q));
-  if (matches.length > 1) return {
-    text: matches.map((p) => p.title + ': ' + p.blurb + ' It uses ' + p.tags.join(', ') + '.').join('\n\n'),
-    links: matches.map((p) => link(p.live, p.title + ' demo')),
-  };
-  // Handle short, search-style questions as well as conversational phrasing.
-  const nameQuery = /^(?:(?:what is|whats|tell me|give me|please tell me|do you know|what would be) (?:the )?)?(?:(?:his|your|manoj(?:s| kumar(?:s)?)?) )?(?:full |real |complete )?name(?: (?:of )?manoj(?: kumar)?)?(?: please)?$/;
-  if (!matches.length && nameQuery.test(q)) {
-    return { text: `His full name is ${PROFILE.fullName}.`, links: [section('about', 'About Manoj')], direct: true };
-  }
-  const followUp = /\b(it|its|that one|this one|that project|this project|tell me more)\b/.test(q)
-    || /^(show |open |share |send )?(me )?(the )?(source( code)?|live demo|demo|stack|link)$/.test(q);
-  const project = matches[0] || (followUp && projects.find((p) => p.id === previousProjectId));
-  if (project) {
-    if (/\b(source|repo|repository|github)\b/.test(q)) return {
-      projectId: project.id, text: 'Here’s the source code for ' + project.title + ' on GitHub.',
-      links: [link(project.source, 'Source code')],
-    };
-    if (/\b(demo|try|preview|live|play)\b/.test(q)) return {
-      projectId: project.id, text: 'You can try ' + project.title + ' in your browser.',
-      links: [link(project.live, 'Open live demo')],
-    };
-    if (/\b(stack|built with|technologies|tech|frameworks|languages|use|uses)\b/.test(q)) return {
-      projectId: project.id, text: project.title + ' uses ' + project.tags.join(', ') + '.',
-      links: [link(project.source, 'Explore the code')],
-    };
-    if (matches.length || /\b(more|does|about|work)\b/.test(q)) return projectAnswer(project);
-  }
-  if (/^(thanks|thank you|thx)( so much)?$/.test(q)) return { text: 'You’re welcome! What else would you like to know about Manoj?', projectId: previousProjectId };
-
-  if (/\b(resume|cv)\b/.test(q)) return CV_URL
-    ? { text: 'You can download Manoj’s CV here.', links: [link(CV_URL, 'Download CV')] }
-    : { text: 'Manoj’s CV is listed as coming soon. You can reach him through the contact section.', links: [section('contact', 'Contact Manoj')] };
-  if (/\b(github|linkedin|linked in|email|e mail|phone|call|contact|reach|hire|hiring|collaborate|get in touch)\b/.test(q)) {
-    if (/\b(phone|call)\b/.test(q)) return { text: 'Use “Click to reveal phone” in the contact section to see Manoj’s number.', links: [section('contact', 'Contact details')] };
-    if (/\b(github|linkedin|linked in)\b/.test(q)) return { text: 'Here are Manoj’s public profiles.', links: [link(PROFILE.github, 'GitHub'), link(PROFILE.linkedin, 'LinkedIn')] };
-    return { text: `You can email Manoj at ${PROFILE.email} or use the portfolio’s contact form.`, links: [link('mailto:' + PROFILE.email, 'Email Manoj'), section('contact', 'Contact form')] };
+  const exact = faqByQuestion.get(q);
+  if (exact) return exact;
+  const named = projects.filter((p) => hasName(q, p.title) || hasName(q, p.id) || projectAliases[p.id]?.test(q));
+  if (named.length > 1) return reply(named.map((p) => p.title + ': ' + p.blurb + ' It uses ' + p.tags.join(', ') + '.').join('\n\n'),
+    ...named.map((p) => link(p.live, p.title + ' demo')));
+  if (named.length) return projectAnswer(named[0], q);
+  const previous = projects.find((p) => p.id === previousProjectId);
+  if (previous && (/\b(its|this project|that project|it|that one|this one)\b/.test(q) && /\b(stack|tech\w*|work|does|source|use[ds]?|built|demo|repo|play|try|link|features?)\b/.test(q)
+    || /^(?:(?:show|send|give|open|share) (?:me )?)?(?:the )?(?:source(?: code)?|demo|live demo|stack|link|repo|tell me more)$/.test(q))) {
+    return projectAnswer(previous, q);
   }
 
-  const namedSkills = skills.filter(({ name }) => includesName(q, name));
-  const relatedProjects = projects.filter((p) => p.tags.some((tag) => includesName(q, tag)));
-  if (/\b(projects?|built|builds|created|portfolio work)\b/.test(q)) {
-    if (relatedProjects.length === 1) return projectAnswer(relatedProjects[0]);
-    if (relatedProjects.length) return { text: relatedProjects.map((p) => p.title + ' — ' + p.blurb).join('\n\n'), links: [section('projects', 'View projects')] };
-    if (namedSkills.length) return { text: `The portfolio lists ${namedSkills.map((s) => s.name).join(', ')} as a skill, but doesn’t identify a featured project using it.`, links: [section('projects', 'View projects')] };
-    return { text: 'Manoj’s featured projects are:\n\n' + projects.map((p) => p.title + ' — ' + p.blurb).join('\n\n'), links: [section('projects', 'View projects')] };
-  }
-  if (namedSkills.length) return { text: namedSkills.map(({ name }) => name + ' — ' + SKILL_DESCRIPTIONS[name]).join('\n\n'), links: [section('skills', 'Explore skills')] };
+  const projectQuery = /\b(projects?|built|builds|created|made|examples of (?:his |your )?work)\b/.test(q);
+  if (/\b(how many|number of|count)\b/.test(q) && projectQuery) return reply(
+    `There are ${projects.length} featured projects: ${projects.map((p) => p.title).join(', ')}.`, work);
 
-  if (relatedProjects.length) {
-    return { text: relatedProjects.map((p) => p.title + ' uses ' + p.tags.filter((tag) => includesName(q, tag)).join(', ') + '.').join(' '), links: [section('projects', 'View projects')] };
+  // Specific project and technology names take precedence over broad catalog topics.
+  const siteAnswer = matchFaq(site, q);
+  if (siteAnswer) return siteAnswer;
+  const group = SKILLS.find((g) => groupPatterns[g.group]?.test(q));
+  const relevant = projects.filter((p) => p.tags.some((tag) => hasName(q, tag)));
+  const namedSkills = skills.filter((s) => hasName(q, s.name));
+  if (projectQuery) {
+    if (relevant.length === 1) return projectAnswer(relevant[0], '');
+    if (relevant.length) return reply(relevant.map((p) => p.title + ' — ' + p.blurb).join('\n\n'), work);
+    if (namedSkills.length) return reply('The skills section lists ' + namedSkills.map((s) => s.name).join(', ') +
+      ', but the featured projects don’t list it in their stacks.', stack, work);
+    if (group) {
+      const names = group.items.map((s) => s.name);
+      const examples = projects.filter((p) => p.tags.some((tag) => names.includes(tag)));
+      if (examples.length) return reply(examples.map((p) =>
+        p.title + ' uses ' + p.tags.filter((tag) => names.includes(tag)).join(', ') + '.').join('\n'), work);
+    }
+    if (/\bfull ?stack\b/.test(q)) return reply(projects.filter((p) => p.blurb.includes('full-stack')).map((p) => p.title + ' — ' + p.blurb).join('\n') || projectList, work);
+    return reply(projectList, work);
   }
-  const focus = FOCUS.find((item) => includesName(q, item.title) || focusTerms[item.title]?.test(q));
-  if (focus) return { text: `On ${focus.title.toLowerCase()}, Manoj writes: “${focus.text}”`, links: [section('focus', 'Interests & focus')] };
-  const group = SKILLS.find(({ group }) => includesName(q, group) || includesName(q, group.replace(/s$/, '')))
-    || (/\b(frontend|front end)\b/.test(q) && SKILLS.find((g) => g.group === 'Web'));
-  if (group) return { text: group.group + ' skills listed in the portfolio include ' + group.items.map((s) => s.name).join(', ') + '.', links: [section('skills', 'Explore skills')] };
-  if (/\b(skills?|stack|technologies|strengths|good at|what can (he|you) do)\b/.test(q)) return { text: SKILLS.map((g) => g.group + ': ' + g.items.map((s) => s.name).join(', ')).join('\n'), links: [section('skills', 'Explore skills')] };
+  const careerAnswer = matchFaq(career, q);
+  if (careerAnswer) return careerAnswer;
+  if (/\bgithub\b/.test(q) && /\blinked ?in\b/.test(q)) return reply('Here are Manoj’s profiles.', github, linkedin);
+  const contactAnswer = matchFaq(contacts, q);
+  if (contactAnswer) return contactAnswer;
+  if (namedSkills.length) return reply(namedSkills.map(({ name }) => name + ' — ' + SKILL_DESCRIPTIONS[name]).join('\n\n'), stack);
+  if (relevant.length) return reply(relevant.map((p) => p.title + ' uses ' + p.tags.filter((tag) => hasName(q, tag)).join(', ') + '.').join(' '), work);
 
-  if (/\b(education|study|studies|studying|college|university|campus|degree|batch|graduate|graduation|based|location)\b/.test(q)) {
-    return { text: `Manoj studies ${PROFILE.degree} at ${PROFILE.campus}, Kerala, in the ${PROFILE.batch} batch.`, links: [section('about', 'About Manoj')] };
-  }
-  if (/\b(focus|interests?|interested|learning|exploring|passions?)\b/.test(q)) return { text: 'Manoj focuses on ' + FOCUS.map((f) => f.title.toLowerCase()).join(', ') + '.', links: [section('focus', 'Interests & focus')] };
-  if (/\b(about (me|him|yourself|manoj|you)|describe (him|manoj|yourself)|what is (his|your) background|who (is (he|manoj)|are you)|introduce|background|goals?|ambition|your name|his name|manojs name|what (do you|does he) do)\b/.test(q)
-      || /^(manoj( kumar)?|about|bio)$/.test(q)) return { text: intro, links: [section('about', 'About Manoj')] };
-  if (/^(hello|hi|hey|help)( there)?$/.test(q)) return { text: 'Hi! What would you like to know about Manoj? You can ask about his background, skills or a project by name.' };
-  return { unknown: true, text: 'I couldn’t find that detail in Manoj’s portfolio. Try “What languages does he use?” or ask him directly.', links: [section('contact', 'Contact Manoj')] };
+  const topic = matchFaq(education, q) || matchFaq(skillGroups, q) || matchFaq(interests, q) || matchFaq(skillFaqs, q) || matchFaq(profile, q);
+  if (topic) return topic;
+  if (/^(hi|hello|hey|good morning|good evening)( there| manoj)?$/.test(q)) return reply('Hi! Ask me about Manoj’s skills or projects, or pick a question under Browse FAQs.');
+  if (/^(thanks|thank you|thx)( so much)?$/.test(q)) return { text: 'You’re welcome!', projectId: previousProjectId };
+  return reply('I don’t have a published answer for that yet. Choose a question under Browse FAQs, or ask Manoj directly.', contact);
 }

@@ -90,9 +90,11 @@
 .chat-starters button, .chat-followups button { padding: .45rem .65rem; border: 1px solid var(--line); border-radius: .55rem; }
 .chat-starters button svg:last-child { margin-left: auto; }
 .chat-followups button:hover, .chat-starters button:hover { border-color: var(--accent-ink); }
-.chat-pending { align-items: center; color: var(--muted); font-size: .82rem; }
-.chat-pending > .chat-avatar { margin-top: 0; }
-.chat-note { display: block; color: var(--muted); font-size: .7rem; margin-top: .4rem; }
+.chat-faq-picker { margin: .25rem .8rem; }
+.chat-faq-picker select {
+  width: 100%; padding: .35rem; color: var(--accent-ink);
+  border: 0; background: var(--bg); font: inherit; font-size: .8rem;
+}
 .chat-form { margin: .25rem .8rem .8rem; padding: .3rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--bg-2); }
 .chat-form:focus-within { border-color: var(--accent-ink); }
 .chat-form input {

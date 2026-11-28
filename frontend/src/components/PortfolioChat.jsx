@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Bot, ChevronDown, Code2, Layers, MessageCircle, UserRound, X } from 'lucide-react';
-import { answerQuestion } from '../portfolioAnswers';
+import { answerQuestion, FAQ_GROUPS } from '../portfolioAnswers';
 import './PortfolioChat.css';
 
 const starters = [
@@ -32,24 +32,16 @@ export default function PortfolioChat() {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState([]);
   const [draft, setDraft] = useState('');
-  const [enabled, setEnabled] = useState(null);
   const [started] = useState(Date.now);
   const input = useRef(null);
   const launcher = useRef(null);
   const transcript = useRef(null);
-  const active = useRef(null);
   const stickToBottom = useRef(true);
 
   useEffect(() => {
     if (!open) return;
     input.current.focus({ preventScroll: true });
-    const check = new AbortController();
-    fetch('/api/chat', { signal: check.signal }).then((r) => r.ok ? r.json() : null)
-      .then((data) => { if (!check.signal.aborted) setEnabled(data?.enabled === true); })
-      .catch(() => { if (!check.signal.aborted) setEnabled(false); });
-    return () => check.abort();
   }, [open]);
-  useEffect(() => () => active.current?.abort(), []);
   useEffect(() => {
     if (open && stickToBottom.current) transcript.current.scrollTop = transcript.current.scrollHeight;
   }, [open, turns]);
@@ -59,51 +51,19 @@ export default function PortfolioChat() {
     launcher.current.focus({ preventScroll: true });
   }
 
-  async function ask(value) {
+  function ask(value) {
     const question = value.trim();
-    if (!question || active.current) return;
-    const local = answerQuestion(question, turns[turns.length - 1]?.answer?.projectId);
-    const turn = { question, time: Date.now() };
+    if (!question) return;
+    const time = Date.now();
     stickToBottom.current = true;
+    setTurns((history) => [...history, {
+      question, time, answer: answerQuestion(question, history[history.length - 1]?.answer.projectId),
+    }]);
     setDraft('');
     input.current.focus({ preventScroll: true });
-    if (local.direct || enabled === false) {
-      setTurns([...turns, { ...turn, answer: local, replied: turn.time }]);
-      return;
-    }
-    const controller = new AbortController();
-    active.current = controller;
-    setTurns([...turns, turn]);
-    let answer = local;
-    let usedFallback = false;
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try {
-      const messages = turns.slice(-3).flatMap((t) => [
-        { role: 'user', content: t.question }, { role: 'assistant', content: t.answer.text.slice(0, 1800) },
-      ]);
-      messages.push({ role: 'user', content: question });
-      const r = await fetch('/api/chat', { method: 'POST', signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }) });
-      if (!r.ok) throw new Error('Chat unavailable');
-      const data = await r.json();
-      if (typeof data.text !== 'string' || !data.text.trim()) throw new Error('Empty reply');
-      answer = { ...data, projectId: local.projectId };
-    } catch {
-      usedFallback = true;
-      if (local.unknown) answer = {
-        text: 'I couldn’t reach live chat for that question. Please try again, or contact Manoj directly.',
-        links: local.links, unavailable: true,
-      };
-    }
-    finally {
-      clearTimeout(timer);
-      active.current = null;
-    }
-    setTurns((history) => history.map((t) => t === turn ? { ...t, answer, usedFallback, replied: Date.now() } : t));
   }
 
   const last = turns[turns.length - 1];
-  const pending = Boolean(last && !last.answer);
   return (
     <div className="portfolio-chat" onKeyDown={(e) => { if (open && e.key === 'Escape') close(); }}>
       <button type="button" className="chat-launcher" ref={launcher} onClick={() => open ? close() : setOpen(true)}
@@ -122,25 +82,32 @@ export default function PortfolioChat() {
           <Message time={started}>Hi! I’m Manoj’s portfolio assistant. Want to explore a project or see what he builds with?</Message>
           {!turns.length && <div className="chat-starters">{starters.map(({ label, question, Icon }) =>
             <button type="button" key={label} onClick={() => ask(question)}><Icon size={15} />{label}<ArrowUpRight size={13} /></button>)}</div>}
-          {turns.map(({ question, time, answer, replied, usedFallback }, i) => <div key={i} className="chat-turn">
+          {turns.map(({ question, time, answer }, i) => <div key={i} className="chat-turn">
             <Message visitor time={time}>{question}</Message>
-            {answer ? <Message time={replied}>
+            <Message time={time}>
               <p>{answer.text}</p>
               {!!answer.links?.length && <div className="chat-links">{answer.links.map(({ href, label }) =>
                 <a key={href} href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel="noopener noreferrer"
                   onClick={href.startsWith('#') ? close : undefined}>{label}<ArrowUpRight size={12} /></a>)}</div>}
-              {usedFallback && !answer.unavailable && <small className="chat-note">Answered from the portfolio</small>}
-            </Message> : <div className="chat-row chat-pending"><Avatar /><span role="status">Preparing a reply<span aria-hidden="true">…</span></span></div>}
+            </Message>
           </div>)}
           {last?.answer?.projectId && <div className="chat-followups">
             <button type="button" onClick={() => ask('Show me the demo')}>See the demo</button>
             <button type="button" onClick={() => ask('Show me the source')}>Source code</button>
           </div>}
         </div>
+        <label className="chat-faq-picker">
+          <select value="" aria-label="Browse frequently asked questions" onChange={(e) => ask(e.target.value)}>
+            <option value="" disabled>Browse FAQs</option>
+            {FAQ_GROUPS.map(({ title, questions }) => <optgroup key={title} label={title}>
+              {questions.map((q) => <option key={q} value={q}>{q}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
         <form className="chat-form" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
           <input ref={input} aria-label="Your question" placeholder="Ask about Manoj…" value={draft}
             maxLength={500} onChange={(e) => setDraft(e.target.value)} autoComplete="off" />
-          <button type="submit" aria-label="Send question" disabled={pending || !draft.trim()}><ArrowUp size={18} /></button>
+          <button type="submit" aria-label="Send question" disabled={!draft.trim()}><ArrowUp size={18} /></button>
         </form>
       </section>}
     </div>

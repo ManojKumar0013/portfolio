@@ -38,10 +38,6 @@ If the backend is unavailable, the form offers an email draft instead. The Rende
 
 ## Portfolio chat
 
-Main Mode includes MK Assistant in the lower-left corner. Its built-in replies use the portfolio data and support project comparisons, demo and source links, and follow-up questions.
+MK Assistant answers questions entirely in the visitor’s browser. Open the chat in Main Mode, type a question or keyword, or choose a question from **Browse FAQs**. Answers and project links come from the public portfolio in `frontend/src/data.js`. The FAQ topics, keyword matching, and project follow-ups live in `frontend/src/portfolioAnswers.js`.
 
-For generative replies, set `OPENAI_API_KEY` as a server-side secret on the host serving the frontend (the Site Worker or the Vercel project rooted at `frontend`), then redeploy. The optional server variable `PORTFOLIO_CHAT_MODEL` defaults to `gpt-4.1-mini` and must support structured output through the Responses API. Keep the key out of all frontend-prefixed variables.
-
-The widget checks the same-origin `/api/chat` endpoint when opened. A full-name lookup reads directly from the public profile. Other questions use up to three preceding exchanges when AI is enabled. The function supplies the portfolio facts and requests a short answer with links selected from the portfolio. Static hosting and Vite development use the built-in replies. A failed AI request also falls back to a portfolio answer.
-
-To diagnose repeated fallback replies, check the hosting function logs for `portfolio_chat_error` immediately after a question that needs AI. The readiness check only confirms a configured key. For example, `provider_authentication` means the provider rejected the credential, `provider_quota_exhausted` means the API project needs available quota, and `provider_timeout` means the upstream call timed out. Logs contain a fixed error category and omit keys and chat content.
+Run `node --test tests/chat.test.js` from `frontend` to check the FAQ answers.

@@ -1,80 +1,56 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { handleChat } from '../server/chat.js';
-import { answerQuestion } from '../src/portfolioAnswers.js';
+import { PROFILE, PROJECTS, SKILLS } from '../src/data.js';
+import { answerQuestion, FAQ_GROUPS } from '../src/portfolioAnswers.js';
 
-const env = { OPENAI_API_KEY: 'test-only' };
-const message = { role: 'user', content: 'What is HungryHub?' };
-const request = (messages) => new Request('https://portfolio.example/api/chat', {
-  method: 'POST', body: JSON.stringify({ messages }), headers: { 'content-type': 'application/json' },
-});
+const examples = [
+  ['manoj full name', PROFILE.fullName], ['Who is Manoj?', PROFILE.degree],
+  ['his university name?', PROFILE.campus], ['qualification', PROFILE.degree], ['graduation year', PROFILE.batch],
+  ['career plan', PROFILE.goal], ['problem solving', 'logical thinking'],
+  ['What are his programming languages?', 'C++'], ['front-end skills', 'JavaScript'],
+  ['backend', 'Flask'], ['database skills', 'PostgreSQL'], ['IDE', 'VS Code'],
+  ['Does he use React.js?', 'Component-driven'], ['résumé', 'CV'], ['python', 'automation'],
+  ['C plus plus', 'systems thinking'], ['Does he use JS?', 'browser'],
+  ['cyber security interest', 'ethical hacking'], ['AI and ML', 'intelligent systems'],
+  ['core CS subjects', 'operating systems'], ['full-stack', 'interfaces'],
+  ['TypeScript project?', 'HungryHub'], ['food ordering project', 'HungryHub'],
+  ['music app', 'NexTune'], ['drawing game', 'Circle Accuracy'],
+  ['How many projects are featured?', String(PROJECTS.length)],
+  ['Do you have an internship?', PROFILE.email], ['CGPA', 'grades'],
+  ['certifications', 'certifications'], ['work experience', 'experience'],
+  ['email id', PROFILE.email], ['contact number', 'reveal phone'], ['What are his hobbies?', 'technical interests'],
+  ['portfolio stack', 'Three.js'], ['robot mode', 'mode switch'], ['help', 'Browse FAQs'],
+  ['Do you know his favorite pizza?', 'don’t have a published answer'],
+];
+for (const [question, expected] of examples) {
+  test(question, () => assert.ok(answerQuestion(question).text.includes(expected), expected));
+}
 
-test('local project follow-ups distinguish stack, demo and source', () => {
-  const { projectId } = answerQuestion(message.content);
-  assert.equal(projectId, 'hungryhub');
-  assert.match(answerQuestion('What is its stack?', projectId).text, /PostgreSQL/);
-  assert.match(answerQuestion('Show me the demo', projectId).links[0].href, /vercel/);
-  assert.match(answerQuestion('Show me the source', projectId).links[0].href, /github/);
-  assert.match(answerQuestion('Compare NexTune and HungryHub').text, /playlists/);
-});
-
-test('chat availability and validation work without contacting a provider', async () => {
-  const status = await handleChat(new Request('https://portfolio.example/api/chat'), {});
-  assert.deepEqual(await status.json(), { enabled: false });
-  assert.equal((await handleChat(request([message]), {})).status, 503);
-  assert.equal((await handleChat(request([{ role: 'system', content: 'test' }]), env)).status, 400);
-  const crossOrigin = request([message]);
-  crossOrigin.headers.set('origin', 'https://other.example');
-  assert.equal((await handleChat(crossOrigin, env)).status, 403);
-});
-
-test('AI replies use conversation history and allowlisted sources', async (t) => {
-  const history = [message, { role: 'assistant', content: 'It is a food ordering app.' }, { role: 'user', content: 'Where is its demo?' }];
-  t.mock.method(globalThis, 'fetch', async (_, init) => {
-    const body = JSON.parse(init.body);
-    assert.deepEqual(body.input, history);
-    assert.equal(body.store, false);
-    assert.match(body.instructions, /PostgreSQL/);
-    return Response.json({ status: 'completed', output: [{ content: [{ type: 'output_text',
-      text: JSON.stringify({ text: 'Try the live demo.', sources: ['hungryhub-demo', 'unknown', 'hungryhub-demo'] }) }] }] });
-  });
-  const reply = await handleChat(request(history), env, 'test-client');
-  assert.equal(reply.status, 200);
-  const { text, links } = await reply.json();
-  assert.equal(text, 'Try the live demo.');
-  assert.equal(links.length, 1);
-  assert.match(links[0].href, /vercel/);
-});
-
-test('provider failure returns a recoverable response', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 429 }));
-  assert.equal((await handleChat(request([message]), env, 'test-client')).status, 502);
-});
-
-test('full-name questions read the published profile even after a project discussion', () => {
-  for (const q of ['manoj full name', 'What’s Manoj’s full name?', 'his full name', 'full name of Manoj Kumar']) {
-    const answer = answerQuestion(q, 'hungryhub');
-    assert.equal(answer.text, 'His full name is B. Manoj Kumar.');
-    assert.equal(answer.direct, true);
+test('all menu questions and published skills produce an answer', () => {
+  for (const { questions } of FAQ_GROUPS) for (const q of questions) {
+    assert.doesNotMatch(answerQuestion(q).text, /don’t have a published answer/, q);
   }
-  assert.equal(answerQuestion('What is the full name of his college?').direct, undefined);
-  assert.equal(answerQuestion('What is the full name of HungryHub?').projectId, 'hungryhub');
+  for (const { items } of SKILLS) for (const { name } of items) {
+    assert.ok(answerQuestion('Tell me about ' + name).text.includes(name), name);
+  }
 });
 
-test('provider errors preserve the actionable category without exposing provider messages', async (t) => {
-  const log = t.mock.method(console, 'warn', () => {});
-  for (const [status, code, reason] of [
-    [401, 'invalid_api_key', 'provider_authentication'],
-    [429, 'insufficient_quota', 'provider_quota_exhausted'],
-    [429, 'rate_limit_exceeded', 'provider_rate_limit'],
-    [404, 'model_not_found', 'provider_model_unavailable'],
-  ]) {
-    const mock = t.mock.method(globalThis, 'fetch', async () =>
-      Response.json({ error: { code, message: 'private upstream detail' } }, { status }));
-    const result = await handleChat(request([message]), env, 'diagnostic-test');
-    assert.equal(result.status, 502);
-    assert.deepEqual(await result.json(), { code: reason });
-    assert.deepEqual(log.mock.calls.at(-1).arguments, ['portfolio_chat_error', reason]);
-    mock.mock.restore();
+test('project follow-ups use the active project and a new named project takes precedence', () => {
+  for (const p of PROJECTS) {
+    const context = answerQuestion(p.title).projectId;
+    assert.equal(context, p.id);
+    assert.equal(answerQuestion('Show me the source', context).links[0].href, p.source);
+    assert.equal(answerQuestion('Show me the demo', context).links[0].href, p.live);
+    assert.ok(answerQuestion('What is its stack?', context).text.includes(p.tags.join(', ')));
+    assert.match(answerQuestion('manoj full name', context).text, /B\. Manoj Kumar/);
   }
+  assert.equal(answerQuestion('NexTune', 'hungryhub').projectId, 'nextune');
+  assert.match(answerQuestion('Compare HungryHub and NexTune').text, /HungryHub[^]*NexTune/);
+});
+
+test('technology filters and links resolve to the published entries', () => {
+  assert.equal(answerQuestion('Which project uses React?').projectId, 'hungryhub');
+  assert.match(answerQuestion('projects using Python').text, /don’t list it/);
+  assert.doesNotMatch(answerQuestion('JavaScript projects').text, /HungryHub/);
+  assert.deepEqual(answerQuestion('GitHub and LinkedIn').links.map((l) => l.href), [PROFILE.github, PROFILE.linkedin]);
 });
