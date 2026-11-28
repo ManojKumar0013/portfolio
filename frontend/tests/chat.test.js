@@ -54,3 +54,49 @@ test('technology filters and links resolve to the published entries', () => {
   assert.doesNotMatch(answerQuestion('JavaScript projects').text, /HungryHub/);
   assert.deepEqual(answerQuestion('GitHub and LinkedIn').links.map((l) => l.href), [PROFILE.github, PROFILE.linkedin]);
 });
+
+test('every browsable question is unique and every project-specific reply keeps its context', () => {
+  const all = FAQ_GROUPS.flatMap((g) => g.questions);
+  assert.equal(new Set(all).size, all.length);
+  for (const p of PROJECTS) {
+    const group = FAQ_GROUPS.find((g) => g.title === p.title);
+    for (const q of group.questions) assert.equal(answerQuestion(q).projectId, p.id, q);
+  }
+});
+
+for (const [question, expected, project] of [
+  ['which database does the food ordering project use?', 'Neon'],
+  ['where is it hosted?', 'Render', 'hungryhub'],
+  ['what about purchase prices?', 'purchase', 'hungryhub'],
+  ['how many tracks can I add to a NexTune playlist?', '5–30'],
+  ['how many mixes can I save?', 'ten', 'nextune'],
+  ['keyboard controls?', 'Space', 'nextune'],
+  ['how do you calculate the Circle Accuracy score?', 'standard deviation'],
+  ['best score storage', 'sessionStorage', 'circle-accuracy'],
+  ['what is React?', 'library'],
+  ['can you tell me about React?', 'Component-driven'],
+  ['Python for projects?', 'don’t list it'],
+  ['request a quote', 'scope'],
+  ['dark mode', 'sun or moon'],
+]) {
+  test('expanded FAQ: ' + question, () => assert.ok(answerQuestion(question, project).text.includes(expected)));
+}
+
+test('two known questions can be answered together', () => {
+  const result = answerQuestion('What is his email and phone number?');
+  assert.match(result.text, /Email Manoj/);
+  assert.match(result.text, /reveal phone/);
+});
+
+test('unlisted questions offer direct contact even if they mention a known subject', () => {
+  for (const [q, context] of [
+    ['Who is his brother?'], ['How many paid users does NexTune have?'],
+    ['What is the weather at his college?'], ['What is the budget of HungryHub?'],
+    ['Who won the election?'], ['What is the revenue?', 'nextune'], ['What is his home address?'],
+    ['What is the password for his GitHub?'], ['Does he use Rust?'], ['What is the price of React?'],
+  ]) {
+    const result = answerQuestion(q, context);
+    assert.ok(result.text.includes('contact Manoj directly'), q);
+    assert.deepEqual(result.links.map((l) => l.href), ['#contact', 'mailto:' + PROFILE.email], q);
+  }
+});

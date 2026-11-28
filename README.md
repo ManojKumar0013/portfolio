@@ -38,6 +38,6 @@ If the backend is unavailable, the form offers an email draft instead. The Rende
 
 ## Portfolio chat
 
-MK Assistant answers questions entirely in the visitor’s browser. Open the chat in Main Mode, type a question or keyword, or choose a question from **Browse FAQs**. Answers and project links come from the public portfolio in `frontend/src/data.js`. The FAQ topics, keyword matching, and project follow-ups live in `frontend/src/portfolioAnswers.js`.
+MK Assistant answers questions entirely in the visitor’s browser. Open the chat in Main Mode, type a question or keyword, or choose a question from **Browse FAQs**. Answers and project links come from the public portfolio in `frontend/src/data.js`. The FAQ index and keyword matching live in `frontend/src/portfolioAnswers.js`. Project-specific answers in `frontend/src/projectFaqs.js` draw on the linked project READMEs and the Circle Accuracy scoring code. Definitions for portfolio terms live in `frontend/src/faqGlossary.js`. Questions outside the catalog offer both the contact section and Manoj’s published email.
 
 Run `node --test tests/chat.test.js` from `frontend` to check the FAQ answers.
