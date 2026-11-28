@@ -1,21 +1,61 @@
-# Manoj Kumar · Interactive portfolio
+<table role="presentation">
+<tr><td width="920">
+<h1><picture><source media="(max-width: 640px)" srcset="docs/images/classic-title-mobile.webp"><img src="docs/images/classic-title.webp" alt="Manoj Kumar · Interactive portfolio"></picture></h1>
+<p>A personal portfolio by B. Manoj Kumar, a Computer Science and Engineering student at Amrita Vishwa Vidyapeetham, Amritapuri. Built with React, Vite, and Three.js.</p>
+<p><strong><a href="https://manojkumarbondada.vercel.app/">Visit the portfolio ↗</a></strong> &nbsp;·&nbsp; <a href="frontend/public/Manoj-Kumar-Bondada-CV.pdf">View CV</a> &nbsp;·&nbsp; <a href="#developer-guide">Developer guide</a></p>
+</td></tr>
+</table>
 
-Explore Manoj’s education, technical interests and projects in two ways: walk through the **Main Mode** portfolio or select a floor label in the **3D robot arm** scene. The lower-left chat in Main Mode answers portfolio questions directly in the browser.
+## Explore the portfolio
 
-![Main portfolio with MK Assistant answering a visitor’s question](docs/images/overview.webp)
+<table role="presentation">
+<tr><td width="920">
+<a href="docs/images/robot-tour.webp"><img src="docs/images/card-studio.webp" alt="Robot studio · the Three.js arm above the four interactive floor labels"></a>
+<p>Choose a section on the studio floor. The arm picks it up and brings the content into view. Expand the panel to read it flat.</p>
+<p><a href="docs/images/robot-tour.webp">Watch the arm fetch a project ↗</a></p>
+</td></tr>
+</table>
 
-## Explore the site
+<table role="presentation">
+<tr><td width="920">
+<img src="docs/images/card-assistant.webp" alt="Main Mode · MK Assistant answering a question beside the portfolio’s skills section">
+<p>Browse Manoj’s skills and work in a scrolling view. Ask the assistant about a project, then follow up for its demo or source. Answers come from the local FAQ, so chat works without an API key.</p>
+<p>The portfolio opens in a simpler reading view when the visitor has reduced motion enabled.</p>
+</td></tr>
+</table>
 
-| Start here | What you can do |
-| --- | --- |
-| Main portfolio | Read the profile, inspect skills and open live projects or their code. |
-| Robot Arm Mode | Select a section and watch the arm bring its content into view. |
-| MK Assistant | Type a keyword, browse FAQs and ask follow-ups about a project’s demo, stack or source. |
-| Contact | Use the contact form, email link or professional profiles. |
+## Project gallery
 
-[Open the hosted Site](https://manoj-kumar-portfolio-2026.mintyazalea4.chatgpt.site) · [Browse the portfolio data](frontend/src/data.js)
+<table role="presentation">
+<tr><td width="920">
+<a href="https://manojkumar0013.github.io/Circle-Accuracy-Challenge/"><img src="docs/images/card-circle.webp" alt="Circle Accuracy Challenge · browser game with a scored freehand circle"></a>
+<p>Draw a circle around the centre dot and see how evenly your stroke holds its radius. Try again to beat your session score.</p>
+<p><strong><a href="https://manojkumar0013.github.io/Circle-Accuracy-Challenge/">Play the game ↗</a></strong> &nbsp;·&nbsp; <a href="https://github.com/ManojKumar0013/Circle-Accuracy-Challenge">Source code</a></p>
+</td></tr>
+</table>
 
-## Run and check locally
+<table role="presentation">
+<tr><td width="920">
+<a href="https://hungry-hub-online-food-ordering-sys.vercel.app/"><img src="docs/images/card-hungryhub.webp" alt="HungryHub · food-ordering storefront"></a>
+<p>Follow an order from the customer to the restaurant and delivery partner. A React storefront connects to an Express API backed by PostgreSQL.</p>
+<p><strong><a href="https://hungry-hub-online-food-ordering-sys.vercel.app/">Visit the storefront ↗</a></strong> &nbsp;·&nbsp; <a href="https://github.com/ManojKumar0013/HungryHub-Online-Food-Ordering-System-">Source code</a></p>
+</td></tr>
+</table>
+
+<table role="presentation">
+<tr><td width="920">
+<a href="https://manojkumar0013.github.io/EMOTION_BASED_MUSIC_WEBSITE/"><img src="docs/images/card-nextune.webp" alt="NexTune · mood selection in the browser music player"></a>
+<p>Choose a mood, discover tracks from Jamendo, and collect favourites in a playlist.</p>
+<p><strong><a href="https://manojkumar0013.github.io/EMOTION_BASED_MUSIC_WEBSITE/">Open the player ↗</a></strong> &nbsp;·&nbsp; <a href="https://github.com/ManojKumar0013/EMOTION_BASED_MUSIC_WEBSITE">Source code</a></p>
+</td></tr>
+</table>
+
+## Developer guide
+
+<table role="presentation">
+<tr><td width="920">
+<h3>Run locally</h3>
+<p>With Node.js and npm installed, clone or <a href="https://github.com/ManojKumar0013/portfolio/archive/refs/heads/main.zip">download the repository</a>. From its root, run the following commands.</p>
 
 ```sh
 cd frontend
@@ -23,20 +63,6 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. From the same directory, `node --test tests/chat.test.js` runs the FAQ checks, and `npm run build` produces the browser assets and the Site Worker in `dist/`.
-
-## Change the content
-
-| Path | Responsibility |
-| --- | --- |
-| [Portfolio data](frontend/src/data.js) | Profile, skills, focus areas and project links |
-| [FAQ matching](frontend/src/portfolioAnswers.js) | Browsable questions, keyword matching and project context |
-| [Components](frontend/src/components/) | Portfolio sections, controls and chat |
-| [Robot scene](frontend/src/robot/) | Three.js scene and robot interactions |
-| [Worker](frontend/worker/index.js) and [FastAPI backend](backend/) | Contact delivery for their respective hosting arrangements |
-
-## Contact delivery
-
-The hosted Site uses its same-origin Worker. Configure `EMERGENT_EMAIL_KEY` in the Site runtime for email delivery. For a separately hosted frontend, set `REACT_APP_BACKEND_URL` to the FastAPI host and configure its `CORS_ORIGINS` for the frontend origin. Keep mail and database credentials in the backend environment. When mail is unavailable, the contact form prepares a draft in the visitor’s email app.
-
-The [Site manifest](frontend/.openai/hosting.json) identifies the hosted project. The chatbot runs locally and needs no account or API key.
+<p>Open the URL Vite prints, usually <a href="http://localhost:3000">localhost:3000</a>. From <code>frontend/</code>, run <code>node --test tests/chat.test.js</code> to check the assistant or <code>npm run build</code> for a production build.</p>
+</td></tr>
+</table>
