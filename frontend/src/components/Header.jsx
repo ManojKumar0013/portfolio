@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Moon, Sun, Download } from 'lucide-react';
 import { usePrefs, useScramble } from '../hooks';
-import { NAV, CV_URL } from '../data';
+import { NAV } from '../data';
+import { CV_URL } from '../cv.js';
 import { MusicButton } from './ModeSwitch';
 
 export function CvButton({ className = '', testid = 'header-cv-btn' }) {

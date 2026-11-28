@@ -1,6 +1,7 @@
 import { faqGlossary } from './faqGlossary.js';
 import { projectFaqs } from './projectFaqs.js';
-import { CV_URL, FOCUS, PROFILE, PROJECTS, SKILLS, SKILL_DESCRIPTIONS } from './data.js';
+import { CV_URL } from './cv.js';
+import { FOCUS, PROFILE, PROJECTS, SKILLS, SKILL_DESCRIPTIONS } from './data.js';
 
 const projects = PROJECTS.filter((p) => p.status === 'live');
 const skills = SKILLS.flatMap((g) => g.items);
