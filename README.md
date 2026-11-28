@@ -1,58 +1,36 @@
-# Manoj Kumar · Interactive portfolio
+<h1>
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/images/classic-title-mobile.webp">
+    <img src="docs/images/classic-title.webp" alt="Manoj Kumar · Interactive portfolio">
+  </picture>
+</h1>
 
-[![Manoj Kumar’s interactive portfolio, featuring the articulated robot from the Three.js scene](docs/images/portfolio-cover.webp)](https://manojkumarbondada.vercel.app/)
+B. Manoj Kumar is a Computer Science and Engineering student at Amrita Vishwa Vidyapeetham, Amritapuri. This repository contains his personal portfolio, built with React, Vite, and Three.js. Visitors can explore his projects in a 3D robot studio or switch to a conventional scrolling page.
 
-**[Open the live portfolio ↗](https://manojkumarbondada.vercel.app/)** · [Download CV](frontend/public/Manoj-Kumar-Bondada-CV.pdf) · [Featured projects](#featured-projects) · [Run locally](#run-locally) · [Guide to the source](#guide-to-the-source)
+**[Visit the portfolio](https://manojkumarbondada.vercel.app/)** · [View Manoj’s CV](frontend/public/Manoj-Kumar-Bondada-CV.pdf) · [Run it locally](#run-locally)
 
-This is the portfolio of **B. Manoj Kumar**, a BTech Computer Science and Engineering student at **Amrita Vishwa Vidyapeetham, Amritapuri** (2025–2029). His projects explore full-stack systems and human-computer interaction. The portfolio itself is one of those experiments. Choose a word on the floor of a virtual studio and a robot arm fetches that section for you.
+## The portfolio
 
-## Inside the robot studio
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/classic-tour-mobile.webp">
+  <img src="docs/images/classic-tour.webp" alt="The robot arm above four section labels in the studio, and MK Assistant answering a project question in Main Mode">
+</picture>
 
-Select **Projects** on the studio floor. The arm lowers its gripper to the label, lifts it, and brings the project panel into view. Use the panel’s expand button to read it flat, or press **Esc** to send it back. **About**, **Skills**, and **Contact** work the same way.
+**Robot studio.** Select *Projects* on the floor and the arm reaches down, lifts the label, and opens the project panel. Expand the panel for a flat reading view. The same gesture opens *About*, *Skills*, and *Contact*. [Watch the short recording](docs/images/robot-tour.webp)
 
-<details>
-<summary><strong>Watch the robot fetch the Projects panel</strong> · short screen recording</summary>
+**Main Mode.** Scroll through Manoj’s background, skills, and work. Open MK Assistant in the lower-left corner and ask “Which database does HungryHub use?” It answers from the portfolio’s FAQ and offers a contact link when a detail is missing. The chat runs in the browser without an API key. Visitors who prefer reduced motion start in a simpler reading view.
 
-![Screen recording of the robot reaching for Projects, lifting the floor label, and opening the project panel in flat reading view](docs/images/robot-tour.webp)
+## Selected projects
 
-</details>
+**Circle Accuracy Challenge** scores a freehand circle by measuring how evenly the stroke stays around its centre. [Play the game](https://manojkumar0013.github.io/Circle-Accuracy-Challenge/) · [Source](https://github.com/ManojKumar0013/Circle-Accuracy-Challenge)
 
-### Main Mode and MK Assistant
+**HungryHub** connects customers, restaurant staff, and delivery partners through a food-ordering app backed by PostgreSQL. [Visit the storefront](https://hungry-hub-online-food-ordering-sys.vercel.app/) · [Source](https://github.com/ManojKumar0013/HungryHub-Online-Food-Ordering-System-)
 
-Choose **Switch to Main Mode** for the scrolling portfolio. Open **MK Assistant** in the lower-left corner to ask about Manoj or browse **258 questions across 18 topics**. It matches questions against the portfolio’s data in the browser. No sign-in or API key is required.
-
-![Main Mode beside the assistant’s answer about NexTune, with links to the demo and source](docs/images/main-and-assistant.webp)
-
-| Try asking | What you’ll learn |
-| --- | --- |
-| **What is NexTune?** → **See the demo** | The assistant explains the music project and remembers which demo you want. |
-| **Which database does HungryHub use?** | HungryHub stores application data in PostgreSQL on Neon. |
-| **How is a circle scored?** | The drawing game compares distances from the centre of your stroke to measure consistency. |
-
-For details outside the portfolio, the assistant offers a direct way to contact Manoj.
-
-<details>
-<summary><strong>See the mobile reading view</strong></summary>
-
-With reduced motion enabled in the device settings, the portfolio opens in a simpler layout. Visitors can read the profile, browse skills, download the CV, and reach the same project and contact links. The screenshots show the About and Skills sections on a phone-sized screen in the light theme.
-
-<img src="docs/images/mobile-reading.webp" width="700" alt="Light-theme mobile reading view showing Manoj’s profile and the grouped web, backend, and database skills">
-
-</details>
-
-## Featured projects
-
-![Screens from Circle Accuracy Challenge, HungryHub, and NexTune](docs/images/featured-work.webp)
-
-| Project | What to try | Links |
-| --- | --- | --- |
-| **Circle Accuracy Challenge** | Draw a circle around the centre dot and try to beat your session score. The game measures your stroke with HTML Canvas and JavaScript. | [Play](https://manojkumar0013.github.io/Circle-Accuracy-Challenge/) · [Code](https://github.com/ManojKumar0013/Circle-Accuracy-Challenge) |
-| **HungryHub** | Explore the food-ordering storefront. Behind it, a React client and an Express API connect customers, restaurant staff, and delivery partners through PostgreSQL. | [Storefront](https://hungry-hub-online-food-ordering-sys.vercel.app/) · [Code](https://github.com/ManojKumar0013/HungryHub-Online-Food-Ordering-System-) |
-| **NexTune** | Select a mood to discover music, then build a playlist. The browser player uses the Jamendo API. | [Listen](https://manojkumar0013.github.io/EMOTION_BASED_MUSIC_WEBSITE/) · [Code](https://github.com/ManojKumar0013/EMOTION_BASED_MUSIC_WEBSITE) |
+**NexTune** matches music to a listener’s mood and lets them discover tracks and build playlists. [Open the player](https://manojkumar0013.github.io/EMOTION_BASED_MUSIC_WEBSITE/) · [Source](https://github.com/ManojKumar0013/EMOTION_BASED_MUSIC_WEBSITE)
 
 ## Run locally
 
-Use a current Node.js LTS release with npm. From a terminal, run the following commands.
+With Node.js and npm installed, run these commands to start the frontend.
 
 ```sh
 git clone https://github.com/ManojKumar0013/portfolio.git
@@ -61,34 +39,19 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000), or the URL Vite prints if that port is in use. The portfolio, robot scene, CV, and FAQ assistant work with the frontend alone.
+Open the address Vite prints, usually [localhost:3000](http://localhost:3000). The studio, scrolling portfolio, CV, and assistant all work with the frontend alone. From the same directory, run `node --test tests/chat.test.js` to check the assistant or `npm run build` to produce the browser assets and Site Worker.
 
-| From `frontend/` | What it does |
-| --- | --- |
-| `node --test tests/chat.test.js` | Checks how the assistant answers questions, follows project context, and handles missing details. |
-| `npm run build` | Builds the browser app in `dist/` and the Site Worker in `dist/server/index.js`. |
-| `npm run preview` | Serves the production frontend locally after a build. |
+## Working on the portfolio
 
-## Guide to the source
-
-The frontend uses **React**, **Vite**, and **Three.js**. The two main experiences share one profile and project catalog. The robot scene loads when that mode opens. The FAQ also reads from local files, so only contact delivery needs a server.
-
-
-| To change… | Start here |
-| --- | --- |
-| Profile, skills, featured projects, or demo links | [Portfolio data](frontend/src/data.js) |
-| Robot movement, floor targets, or panel controls | [Three.js scene](frontend/src/robot/scene.js) and [Robot Mode](frontend/src/components/RobotMode.jsx) |
-| Chat responses, project FAQs, or technical definitions | [Answer matching](frontend/src/portfolioAnswers.js), [project FAQs](frontend/src/projectFaqs.js), and [glossary](frontend/src/faqGlossary.js) |
-| Layout, typography, or themes | [Portfolio styles](frontend/src/styles.css) and [chat styles](frontend/src/components/PortfolioChat.css) |
-| Motion preferences and initial view | [Startup logic](frontend/index.html), [app](frontend/src/App.jsx), and [reduced-motion layout](frontend/src/components/StaticSite.jsx) |
-| Downloadable CV | [PDF](frontend/public/Manoj-Kumar-Bondada-CV.pdf) and [download path](frontend/src/cv.js) |
+- **Profile and projects.** Edit the biography, skill groups, and project links in [the portfolio data](frontend/src/data.js).
+- **Robot studio.** The [Three.js scene](frontend/src/robot/scene.js) controls the arm and floor targets. [Robot Mode](frontend/src/components/RobotMode.jsx) opens the corresponding content panel.
+- **Assistant.** The [answer matcher](frontend/src/portfolioAnswers.js) handles wording and follow-up questions. The [project FAQs](frontend/src/projectFaqs.js) and [technical glossary](frontend/src/faqGlossary.js) supply the answers.
 
 <details>
-<summary><strong>How contact delivery works</strong></summary>
+<summary>Contact form and deployment</summary>
 
-The form checks whether mail is available before sending. If the status check reports that delivery is unavailable, the visitor can open a draft in their own email app.
+The hosted Site sends contact requests to its [same-origin Worker](frontend/worker/index.js). Set `EMERGENT_EMAIL_KEY` in the Worker runtime to enable mail delivery. If the availability check reports that mail is unavailable, the form offers to open a draft in the visitor’s email app.
 
-- **[Hosted Site](https://manoj-kumar-portfolio-2026.mintyazalea4.chatgpt.site).** The frontend uses the same origin for `/api/contact/status` and `/api/contact`. Set `EMERGENT_EMAIL_KEY` in the Worker runtime for delivery. [Worker implementation](frontend/worker/index.js)
-- **Separate FastAPI deployment.** Set `REACT_APP_BACKEND_URL` when building the frontend. Configure `MONGO_URL`, `DB_NAME`, `OWNER_EMAIL`, `EMAIL_FROM_NAME`, and `EMERGENT_EMAIL_KEY` on the backend, and set `CORS_ORIGINS` to the frontend origin. The API sends the message and records it in MongoDB. [Frontend example](frontend/.env.example) · [FastAPI service](backend/server.py) · [Mail service](backend/email_service.py)
+A separately hosted frontend can use the [FastAPI service](backend/server.py). Set `REACT_APP_BACKEND_URL` at frontend build time. On the backend, configure `MONGO_URL`, `DB_NAME`, `OWNER_EMAIL`, `EMAIL_FROM_NAME`, and `EMERGENT_EMAIL_KEY`. Set `CORS_ORIGINS` to the frontend origin. [Frontend configuration example](frontend/.env.example)
 
 </details>
