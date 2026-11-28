@@ -1,43 +1,42 @@
-# Manoj Kumar — Portfolio
+# Manoj Kumar · Interactive portfolio
 
-An interactive portfolio with a main mode and a robotic arm mode. Built with React, Vite and Three.js, with a server route for the contact form on the hosted Site.
+Explore Manoj’s education, technical interests and projects in two ways: walk through the **Main Mode** portfolio or select a floor label in the **3D robot arm** scene. The lower-left chat in Main Mode answers portfolio questions directly in the browser.
 
-## Live site
+![Main portfolio with MK Assistant answering a visitor’s question](docs/images/overview.webp)
 
-[View the portfolio](https://manoj-kumar-portfolio-2026.mintyazalea4.chatgpt.site)
+## Explore the site
 
-The current Site is private and asks visitors to sign in with ChatGPT. Sharing settings are managed separately from this repository.
+| Start here | What you can do |
+| --- | --- |
+| Main portfolio | Read the profile, inspect skills and open live projects or their code. |
+| Robot Arm Mode | Select a section and watch the arm bring its content into view. |
+| MK Assistant | Type a keyword, browse FAQs and ask follow-ups about a project’s demo, stack or source. |
+| Contact | Use the contact form, email link or professional profiles. |
 
-## Highlights
+[Open the hosted Site](https://manoj-kumar-portfolio-2026.mintyazalea4.chatgpt.site) · [Browse the portfolio data](frontend/src/data.js)
 
-- Animated intro and robotic arm experience with a quick switch to the main portfolio.
-- About, Interests & Focus, interactive skills, projects and contact sections.
-- Skills return to a neutral hat display when an icon is no longer active; dark and light themes have legible logos.
-- Projects include HungryHub and NexTune, with live and source links.
-- Contact form sends through `/api/contact` when the hosted runtime has an Emergent Email integration key; otherwise it opens an email draft.
+## Run and check locally
 
-## Run locally
-
-```bash
+```sh
 cd frontend
 npm ci
 npm run dev
 ```
 
-Run `npm run build` to create the Vite assets and Cloudflare Worker in `frontend/dist`. The Site manifest is `frontend/.openai/hosting.json`. The source for the contact endpoint is `frontend/worker/index.js`.
+Open the local URL printed by Vite. From the same directory, `node --test tests/chat.test.js` runs the FAQ checks, and `npm run build` produces the browser assets and the Site Worker in `dist/`.
 
-For the ChatGPT Site, set `EMERGENT_EMAIL_KEY` as a **secret** in the Site's production runtime environment. Its Worker handles `/api/contact` on the same origin.
+## Change the content
 
-For a separately hosted frontend (such as Vercel) with the FastAPI service on Render:
+| Path | Responsibility |
+| --- | --- |
+| [Portfolio data](frontend/src/data.js) | Profile, skills, focus areas and project links |
+| [FAQ matching](frontend/src/portfolioAnswers.js) | Browsable questions, keyword matching and project context |
+| [Components](frontend/src/components/) | Portfolio sections, controls and chat |
+| [Robot scene](frontend/src/robot/) | Three.js scene and robot interactions |
+| [Worker](frontend/worker/index.js) and [FastAPI backend](backend/) | Contact delivery for their respective hosting arrangements |
 
-1. Keep `EMERGENT_EMAIL_KEY`, `OWNER_EMAIL`, `EMAIL_FROM_NAME`, `MONGO_URL`, and `DB_NAME` in the **Render backend** environment. Do not put these secrets in frontend variables or GitHub.
-2. Set `REACT_APP_BACKEND_URL=https://portfolio1-2sdj.onrender.com` on the **frontend host** and redeploy. The known Vercel host `frontend-steel-nine-30.vercel.app` also uses this Render backend as a fallback when the variable is absent.
-3. Configure Render's `CORS_ORIGINS=https://frontend-steel-nine-30.vercel.app` (without the trailing slash). The backend also normalizes a trailing slash if present. The frontend checks `GET /api/` for readiness and posts the form to `POST /api/contact`.
+## Contact delivery
 
-If the backend is unavailable, the form offers an email draft instead. The Render URL and frontend origin are deployment-specific and are not stored in this repository.
+The hosted Site uses its same-origin Worker. Configure `EMERGENT_EMAIL_KEY` in the Site runtime for email delivery. For a separately hosted frontend, set `REACT_APP_BACKEND_URL` to the FastAPI host and configure its `CORS_ORIGINS` for the frontend origin. Keep mail and database credentials in the backend environment. When mail is unavailable, the contact form prepares a draft in the visitor’s email app.
 
-## Portfolio chat
-
-MK Assistant answers questions entirely in the visitor’s browser. Open the chat in Main Mode, type a question or keyword, or choose a question from **Browse FAQs**. Answers and project links come from the public portfolio in `frontend/src/data.js`. The FAQ index and keyword matching live in `frontend/src/portfolioAnswers.js`. Project-specific answers in `frontend/src/projectFaqs.js` draw on the linked project READMEs and the Circle Accuracy scoring code. Definitions for portfolio terms live in `frontend/src/faqGlossary.js`. Questions outside the catalog offer both the contact section and Manoj’s published email.
-
-Run `node --test tests/chat.test.js` from `frontend` to check the FAQ answers.
+The [Site manifest](frontend/.openai/hosting.json) identifies the hosted project. The chatbot runs locally and needs no account or API key.
