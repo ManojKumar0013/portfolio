@@ -35,3 +35,11 @@ For a separately hosted frontend (such as Vercel) with the FastAPI service on Re
 3. Configure Render's `CORS_ORIGINS=https://frontend-steel-nine-30.vercel.app` (without the trailing slash). The backend also normalizes a trailing slash if present. The frontend checks `GET /api/` for readiness and posts the form to `POST /api/contact`.
 
 If the backend is unavailable, the form offers an email draft instead. The Render URL and frontend origin are deployment-specific and are not stored in this repository.
+
+## Portfolio chat
+
+Main Mode includes MK Assistant in the lower-left corner. Its built-in replies use the portfolio data and support project comparisons, demo and source links, and follow-up questions.
+
+For generative replies, set `OPENAI_API_KEY` as a server-side secret on the host serving the frontend (the Site Worker or the Vercel project rooted at `frontend`), then redeploy. The optional server variable `PORTFOLIO_CHAT_MODEL` defaults to `gpt-4.1-mini` and must support structured output through the Responses API. Keep the key out of all frontend-prefixed variables.
+
+The widget checks the same-origin `/api/chat` endpoint when opened. When AI is enabled, the header identifies OpenAI and each question is sent with up to three preceding exchanges. The function supplies the portfolio facts and requests a short answer with links selected from the portfolio. Static hosting and Vite development use the built-in replies. A failed AI request also falls back to a portfolio answer.
