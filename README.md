@@ -2,35 +2,57 @@
 
 [![Manoj Kumar’s interactive portfolio, featuring the articulated robot from the Three.js scene](docs/images/portfolio-cover.webp)](https://manojkumarbondada.vercel.app/)
 
-**[Explore the live portfolio ↗](https://manojkumarbondada.vercel.app/)** · [View Manoj’s CV](frontend/public/Manoj-Kumar-Bondada-CV.pdf) · [Run locally](#run-locally) · [Guide to the source](#guide-to-the-source)
+**[Open the live portfolio ↗](https://manojkumarbondada.vercel.app/)** · [Download CV](frontend/public/Manoj-Kumar-Bondada-CV.pdf) · [Featured projects](#featured-projects) · [Run locally](#run-locally) · [Guide to the source](#guide-to-the-source)
 
-Select **Projects** on the floor of the 3D studio and a robot arm brings the project window to you. Switch to **Main Mode** to scroll through the same work or ask the portfolio assistant a question. Both views introduce **B. Manoj Kumar**, a BTech Computer Science and Engineering student at Amrita Vishwa Vidyapeetham, Amritapuri (2025–2029).
+This is the portfolio of **B. Manoj Kumar**, a BTech Computer Science and Engineering student at **Amrita Vishwa Vidyapeetham, Amritapuri** (2025–2029). His projects explore full-stack systems and human-computer interaction. The portfolio itself is one of those experiments. Choose a word on the floor of a virtual studio and a robot arm fetches that section for you.
 
-## A tour of the portfolio
+## Inside the robot studio
 
-| Experience | Try it |
+Select **Projects** on the studio floor. The arm lowers its gripper to the label, lifts it, and brings the project panel into view. Use the panel’s expand button to read it flat, or press **Esc** to send it back. **About**, **Skills**, and **Contact** work the same way.
+
+<details>
+<summary><strong>Watch the robot fetch the Projects panel</strong> · short screen recording</summary>
+
+![Screen recording of the robot reaching for Projects, lifting the floor label, and opening the project panel in flat reading view](docs/images/robot-tour.webp)
+
+</details>
+
+### Main Mode and MK Assistant
+
+Choose **Switch to Main Mode** for the scrolling portfolio. Open **MK Assistant** in the lower-left corner to ask about Manoj or browse **258 questions across 18 topics**. It matches questions against the portfolio’s data in the browser. No sign-in or API key is required.
+
+![Main Mode beside the assistant’s answer about NexTune, with links to the demo and source](docs/images/main-and-assistant.webp)
+
+| Try asking | What you’ll learn |
 | --- | --- |
-| **Robot Arm Mode** | Pick **About**, **Skills**, **Projects**, or **Contact** on the studio floor. The arm fetches a panel. Use the expand control for a flat reading view, then press Esc to close it. |
-| **Main Mode** | Use the section menu to jump to Manoj’s background, areas of focus, skill groups, projects, or contact form. The header includes a downloadable CV. |
-| **Reduced motion** | With reduced motion enabled in your system settings, the site opens in a simpler reading view with project links, skills, and contact details. |
+| **What is NexTune?** → **See the demo** | The assistant explains the music project and remembers which demo you want. |
+| **Which database does HungryHub use?** | HungryHub stores application data in PostgreSQL on Neon. |
+| **How is a circle scored?** | The drawing game compares distances from the centre of your stroke to measure consistency. |
 
-### Ask MK Assistant
+For details outside the portfolio, the assistant offers a direct way to contact Manoj.
 
-In Main Mode, open the chat button in the lower-left corner. Ask **“What is NexTune?”**, then choose **“See the demo”**. The assistant remembers which project you’re discussing. You can also browse questions by topic. Answers come from local portfolio data and run in the browser without an API key. When a detail is missing, the assistant offers a way to contact Manoj.
+<details>
+<summary><strong>See the mobile reading view</strong></summary>
 
-![Main Mode and a close-up of MK Assistant answering a question about NexTune](docs/images/main-and-assistant.webp)
+With reduced motion enabled in the device settings, the portfolio opens in a simpler layout. Visitors can read the profile, browse skills, download the CV, and reach the same project and contact links. The screenshots show the About and Skills sections on a phone-sized screen in the light theme.
+
+<img src="docs/images/mobile-reading.webp" width="700" alt="Light-theme mobile reading view showing Manoj’s profile and the grouped web, backend, and database skills">
+
+</details>
 
 ## Featured projects
 
-| [Circle Accuracy Challenge](https://manojkumar0013.github.io/Circle-Accuracy-Challenge/) | [HungryHub](https://hungry-hub-online-food-ordering-sys.vercel.app/) | [NexTune](https://manojkumar0013.github.io/EMOTION_BASED_MUSIC_WEBSITE/) |
+![Screens from Circle Accuracy Challenge, HungryHub, and NexTune](docs/images/featured-work.webp)
+
+| Project | What to try | Links |
 | --- | --- | --- |
-| ![Circle Accuracy drawing game](frontend/public/project-circle.webp) | ![HungryHub project artwork](frontend/public/project-hungryhub.svg) | ![NexTune music player artwork](frontend/public/project-nextune.svg) |
-| Draw a circle freehand and see how closely it matches a perfect circle. Built with JavaScript and HTML Canvas. | Follow a food order from the customer to restaurant staff and delivery partners. Built with React, Express, and PostgreSQL. | Pick a mood, discover tracks, and build playlists. The browser player uses the Jamendo API. |
-| [Game source ↗](https://github.com/ManojKumar0013/Circle-Accuracy-Challenge) | [Ordering system source ↗](https://github.com/ManojKumar0013/HungryHub-Online-Food-Ordering-System-) | [Music player source ↗](https://github.com/ManojKumar0013/EMOTION_BASED_MUSIC_WEBSITE) |
+| **Circle Accuracy Challenge** | Draw a circle around the centre dot and try to beat your session score. The game measures your stroke with HTML Canvas and JavaScript. | [Play](https://manojkumar0013.github.io/Circle-Accuracy-Challenge/) · [Code](https://github.com/ManojKumar0013/Circle-Accuracy-Challenge) |
+| **HungryHub** | Explore the food-ordering storefront. Behind it, a React client and an Express API connect customers, restaurant staff, and delivery partners through PostgreSQL. | [Storefront](https://hungry-hub-online-food-ordering-sys.vercel.app/) · [Code](https://github.com/ManojKumar0013/HungryHub-Online-Food-Ordering-System-) |
+| **NexTune** | Select a mood to discover music, then build a playlist. The browser player uses the Jamendo API. | [Listen](https://manojkumar0013.github.io/EMOTION_BASED_MUSIC_WEBSITE/) · [Code](https://github.com/ManojKumar0013/EMOTION_BASED_MUSIC_WEBSITE) |
 
 ## Run locally
 
-Use Node.js 22 and npm. From a terminal, run the following commands.
+Use a current Node.js LTS release with npm. From a terminal, run the following commands.
 
 ```sh
 git clone https://github.com/ManojKumar0013/portfolio.git
@@ -49,12 +71,16 @@ Open [localhost:3000](http://localhost:3000), or the URL Vite prints if that por
 
 ## Guide to the source
 
+The frontend uses **React**, **Vite**, and **Three.js**. The two main experiences share one profile and project catalog. The robot scene loads when that mode opens. The FAQ also reads from local files, so only contact delivery needs a server.
+
+
 | To change… | Start here |
 | --- | --- |
 | Profile, skills, featured projects, or demo links | [Portfolio data](frontend/src/data.js) |
 | Robot movement, floor targets, or panel controls | [Three.js scene](frontend/src/robot/scene.js) and [Robot Mode](frontend/src/components/RobotMode.jsx) |
 | Chat responses, project FAQs, or technical definitions | [Answer matching](frontend/src/portfolioAnswers.js), [project FAQs](frontend/src/projectFaqs.js), and [glossary](frontend/src/faqGlossary.js) |
 | Layout, typography, or themes | [Portfolio styles](frontend/src/styles.css) and [chat styles](frontend/src/components/PortfolioChat.css) |
+| Motion preferences and initial view | [Startup logic](frontend/index.html), [app](frontend/src/App.jsx), and [reduced-motion layout](frontend/src/components/StaticSite.jsx) |
 | Downloadable CV | [PDF](frontend/public/Manoj-Kumar-Bondada-CV.pdf) and [download path](frontend/src/cv.js) |
 
 <details>
