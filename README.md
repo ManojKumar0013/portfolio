@@ -1,126 +1,42 @@
-#  Manoj Kumar — 3D Portfolio Book
+# Manoj Kumar · Interactive portfolio
 
-A modern **3D interactive portfolio website** built using **HTML, CSS, and JavaScript**.
-Designed as a **realistic flipping book UI**, this portfolio showcases profile, skills, education, projects, and contact information with smooth animations and focus effects.
+Explore Manoj’s education, technical interests and projects in two ways: walk through the **Main Mode** portfolio or select a floor label in the **3D robot arm** scene. The lower-left chat in Main Mode answers portfolio questions directly in the browser.
 
----
+![Main portfolio with MK Assistant answering a visitor’s question](docs/images/overview.webp)
 
-##  Live Website
+## Explore the site
 
- https://manojkumar0013.github.io/portfolio/
+| Start here | What you can do |
+| --- | --- |
+| Main portfolio | Read the profile, inspect skills and open live projects or their code. |
+| Robot Arm Mode | Select a section and watch the arm bring its content into view. |
+| MK Assistant | Type a keyword, browse FAQs and ask follow-ups about a project’s demo, stack or source. |
+| Contact | Use the contact form, email link or professional profiles. |
 
----
+[Open the hosted Site](https://manoj-kumar-portfolio-2026.mintyazalea4.chatgpt.site) · [Browse the portfolio data](frontend/src/data.js)
 
-## Features
+## Run and check locally
 
-*  **3D Book Layout** — Realistic page flipping animation
-*  **Quick Navigation Buttons** — Jump directly to sections (About, Focus, Education, Skills)
-*  **Focus Blur Effect** — Active page stays clear, others blur
-*  **Dark / Light Mode Toggle**
-*  **Modern UI Design** with smooth transitions
-*  **Responsive Layout** (works on different screen sizes)
-*  **Project Showcase Section** with live preview & source links
-*  **Contact Form + Social Links**
-
----
-
-##  Project Structure
-
-```
-portfolio/
-│
-├── index.html          # Main 3D book portfolio (single-page system)
-├── style.css           # Complete styling (UI + layout + animations)
-├── script.js           # All logic (page flip, blur, navigation)
-│
-├── assets/
-│   ├── photo.jpg       # Profile image
-│   ├── image.png       # Project preview image
-│   └── Resume.pdf      # Download CV
-│
-└── README.md
+```sh
+cd frontend
+npm ci
+npm run dev
 ```
 
----
+Open the local URL printed by Vite. From the same directory, `node --test tests/chat.test.js` runs the FAQ checks, and `npm run build` produces the browser assets and the Site Worker in `dist/`.
 
-##  Sections Included
+## Change the content
 
-| Section           | Description                       |
-| ----------------- | --------------------------------- |
-| Profile           | Intro, photo, social links        |
-| About Me          | Personal background & goals       |
-| Interests & Focus | Cybersecurity, AI, Development    |
-| Education         | Academic timeline                 |
-| Skills            | Tech stack (Frontend + Languages) |
-| Projects          | Featured project with tech tags   |
-| Contact           | Email, phone, and contact form    |
+| Path | Responsibility |
+| --- | --- |
+| [Portfolio data](frontend/src/data.js) | Profile, skills, focus areas and project links |
+| [FAQ matching](frontend/src/portfolioAnswers.js) | Browsable questions, keyword matching and project context |
+| [Components](frontend/src/components/) | Portfolio sections, controls and chat |
+| [Robot scene](frontend/src/robot/) | Three.js scene and robot interactions |
+| [Worker](frontend/worker/index.js) and [FastAPI backend](backend/) | Contact delivery for their respective hosting arrangements |
 
----
+## Contact delivery
 
-##  Technologies Used
+The hosted Site uses its same-origin Worker. Configure `EMERGENT_EMAIL_KEY` in the Site runtime for email delivery. For a separately hosted frontend, set `REACT_APP_BACKEND_URL` to the FastAPI host and configure its `CORS_ORIGINS` for the frontend origin. Keep mail and database credentials in the backend environment. When mail is unavailable, the contact form prepares a draft in the visitor’s email app.
 
-* **HTML5** — Structure
-* **CSS3** — Styling, animations, 3D transforms
-* **JavaScript (Vanilla)** — Interactions & logic
-* **Boxicons** — Icons
-* **Devicon** — Tech icons
-
----
-
-##  Special UI Concepts
-
-###  Page Flip System
-
-* Each section is designed as a **book page**
-* Uses `transform: rotateY()` for realistic flipping
-
-###  Focus Blur Effect
-
-* When navigating:
-
-  * Selected page → **Clear**
-  * Other pages → **Blurred**
-* Reset using:
-
-  * Arrow navigation
-  * Double click
-
-###  Quick Navigation
-
-Buttons:
-
-* About
-* Focus
-* Education
-* Skills
-
-Instantly jumps to correct page with proper stacking.
-
----
-
-##  How to Run
-
-No installation needed.
-
-1. Download or clone repository
-2. Open folder
-3. Double-click:
-
-```
-index.html
-```
-
----
-
-##  Deployment (GitHub Pages)
-
-1. Push code to GitHub
-2. Go to **Settings → Pages**
-3. Select branch: `main`
-4. Save
-
-Your site will be live 
-
-
-
-
+The [Site manifest](frontend/.openai/hosting.json) identifies the hosted project. The chatbot runs locally and needs no account or API key.
