@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Prefs, usePrefsState, useReveal } from './hooks';
+import { useCallback, useEffect, useState } from 'react';
+import { Prefs, usePrefsState, useReveal, useMedia } from './hooks';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -17,6 +17,10 @@ import SunMoonCradle from './components/SunMoonCradle';
 function RobotEntry({ setMode }) {
   const [RobotMode, setRobotMode] = useState(null);
   const [ready, setReady] = useState(false);
+  const [introPlayed, setIntroPlayed] = useState(false);
+  const reducedMotion = useMedia('(prefers-reduced-motion: reduce)');
+  const finishIntro = useCallback(() => setIntroPlayed(true), []);
+  const finished = ready && (introPlayed || reducedMotion);
 
   useEffect(() => {
     let active = true;
@@ -28,16 +32,18 @@ function RobotEntry({ setMode }) {
   }, [setMode]);
 
   return <>
-    <div inert={ready ? undefined : ''}>
+    <div inert={finished ? undefined : ''}>
       {RobotMode && <RobotMode onReady={() => setReady(true)} />}
-      {ready && <ModeSwitch />}
+      {finished && <ModeSwitch />}
     </div>
-    <div className={`entry${ready ? ' entry-done' : ''}`} aria-hidden={ready}>
+    <div className={`entry${finished ? ' entry-done' : ''}`} aria-hidden={finished}>
+      <SunMoonCradle reducedMotion={reducedMotion} finished={finished} onPlayed={finishIntro} />
       <div className="entry-center">
-        <SunMoonCradle />
-        <strong>Manoj Kumar</strong>
-        <p role="status">Opening the robot studio…</p>
-        <button className="entry-skip" disabled={ready} onClick={() => setMode('main')}>View main portfolio ↗</button>
+        <div>
+          <strong>Manoj Kumar</strong>
+          <p role="status">Opening the robot studio…</p>
+        </div>
+        <button className="entry-skip" disabled={finished} onClick={() => setMode('main')}>View main portfolio ↗</button>
       </div>
     </div>
   </>;
