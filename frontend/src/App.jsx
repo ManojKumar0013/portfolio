@@ -12,6 +12,7 @@ import Cursor from './components/Cursor';
 import StaticSite from './components/StaticSite';
 import PortfolioChat from './components/PortfolioChat';
 import ModeSwitch from './components/ModeSwitch';
+import SunMoonCradle from './components/SunMoonCradle';
 
 function RobotEntry({ setMode }) {
   const [RobotMode, setRobotMode] = useState(null);
@@ -33,9 +34,9 @@ function RobotEntry({ setMode }) {
     </div>
     <div className={`entry${ready ? ' entry-done' : ''}`} aria-hidden={ready}>
       <div className="entry-center">
+        <SunMoonCradle />
         <strong>Manoj Kumar</strong>
         <p role="status">Opening the robot studio…</p>
-        <div className="entry-meter" aria-hidden="true"><i /></div>
         <button className="entry-skip" disabled={ready} onClick={() => setMode('main')}>View main portfolio ↗</button>
       </div>
     </div>

@@ -467,18 +467,15 @@ html[data-mode='robot'] .mode-alt { background: rgba(29, 29, 27, .7); color: #ec
 /* Portfolio refinement: editorial rhythm and a cool, technical palette */
 .entry {
   position: fixed; inset: 0; z-index: 180; display: grid; place-items: center;
-  padding: 1.25rem; color: var(--fg); background: var(--bg);
+  padding: 1.25rem; overflow: auto; color: var(--fg); background: var(--bg);
   opacity: 1; visibility: visible; transition: opacity .25s ease, visibility .25s;
   font-family: system-ui, sans-serif;
 }
 .entry.entry-done { opacity: 0; visibility: hidden; pointer-events: none; }
-.entry-center { width: min(100%, 24rem); }
+.entry-center { width: min(100%, 24rem); text-align: center; margin: auto; }
 .entry-center strong { display: block; font-size: clamp(2.25rem, 8vw, 4rem); line-height: 1.1; letter-spacing: -.045em; }
 .entry-center p { margin-top: .65rem; color: var(--muted); }
-.entry-meter { height: 3px; margin: 1.4rem 0; background: var(--line); overflow: hidden; border-radius: 3px; }
-.entry-meter i { display: block; width: 40%; height: 100%; background: var(--accent); animation: entry-sweep 1.3s ease-in-out infinite alternate; }
-@keyframes entry-sweep { to { transform: translateX(150%); } }
-.entry-skip { padding: .65rem 0; text-underline-offset: .3em; text-decoration: underline; }
+.entry-skip { margin-top: .6rem; padding: .65rem 0; text-underline-offset: .3em; text-decoration: underline; }
 
 .focus-intro { max-width: 52ch; color: var(--muted); font-size: clamp(1.15rem, 2vw, 1.55rem); margin: -1.5rem 0 3rem; }
 .focus-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; border: 0; }
@@ -513,7 +510,6 @@ html[data-mode='robot'] .mode-alt { background: rgba(29, 29, 27, .7); color: #ec
 [data-theme='light'] .robot { --rb-bg: #e9edf7; --rb-fg: #171b2b; --rb-muted: #505b74; }
 @media (max-width: 900px) { .focus-list { grid-template-columns: 1fr; } .focus-row { min-height: 290px; } }
 @media (max-width: 640px) { .chip-drag .g { display: block; } .chip-drag { max-width: 100%; } .chip-drag .nm { font-size: 1rem; } .focus-row .ft { margin: 1.3rem 0 auto; } }
-@media (prefers-reduced-motion: reduce) { .entry-meter i { animation: none; } }
 
 /* Skill atlas: grouped brand marks with an interactive center stage */
 .stack-intro { max-width: 55ch; margin: -1.7rem 0 2.5rem; color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.2rem); }
