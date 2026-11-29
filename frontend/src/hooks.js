@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { startMusic, stopMusic } from './audio';
 
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&/<>_01';
@@ -28,10 +28,14 @@ export function usePrefsState() {
       window.removeEventListener('keydown', go);
     };
   }, [music]);
+  const setMode = useCallback((next) => {
+    setModeState(next);
+    window.scrollTo(0, 0);
+  }, []);
   return {
     theme, mode, music, calm: false,
     toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
-    setMode: (m) => { setModeState(m); window.scrollTo(0, 0); },
+    setMode,
     toggleMusic: () => setMusic((m) => !m),
   };
 }
