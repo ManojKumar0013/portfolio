@@ -1,35 +1,12 @@
-.sun-moon-cradle {
+.sunny-moony {
+  grid-row: 2;
   display: block;
-  width: 100%;
+  width: min(95vmin, 100%, 64rem);
   height: auto;
-  max-height: 35svh;
-  margin: 0 auto clamp(.7rem, 3vh, 1.5rem);
+  max-height: 42svh;
 }
-.cradle-sun, .cradle-moon, .cradle-night, .cradle-stars {
-  animation-duration: 2.8s;
-  animation-iteration-count: infinite;
-}
-.cradle-sun, .cradle-moon { transform-box: view-box; }
-.cradle-sun { transform-origin: 118px 25px; animation-name: cradle-sun-swing; }
-.cradle-moon { transform-origin: 242px 25px; animation-name: cradle-moon-swing; }
-.cradle-night, .cradle-stars { opacity: 0; animation-name: cradle-twilight; }
-
-@keyframes cradle-sun-swing {
-  0%, 100% { transform: rotate(48deg); animation-timing-function: ease-in; }
-  25%, 75% { transform: rotate(0); animation-timing-function: ease-out; }
-}
-@keyframes cradle-moon-swing {
-  0%, 25%, 75%, 100% { transform: rotate(0); animation-timing-function: ease-out; }
-  50% { transform: rotate(-48deg); animation-timing-function: ease-in; }
-}
-@keyframes cradle-twilight {
-  0%, 12%, 88%, 100% { opacity: 0; }
-  43%, 57% { opacity: 1; }
-}
-
-.entry-done .sun-moon-cradle * { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .sun-moon-cradle * { animation: none; }
-  .cradle-sun { transform: rotate(24deg); }
-  [data-theme='dark'] .cradle-night, [data-theme='dark'] .cradle-stars { opacity: 1; }
-}
+.sunny-moony .sun, .sunny-moony .sun__ray { fill: #eccb13; }
+.sunny-moony .moon, .sunny-moony .cloud--static { fill: #fff; }
+.sunny-moony .cloud-path { fill: #bfbfbf; }
+.sunny-moony .stars-path { fill: #eee3ad; }
+.sunny-moony .moon__cloud, .sunny-moony .sun__cloud { display: none; }
